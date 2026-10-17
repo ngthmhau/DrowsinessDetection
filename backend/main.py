@@ -63,6 +63,7 @@ async def predict(file: UploadFile = File(...)):
         imgsz=640,
         verbose=False
     )
+    print("YOLO timing:", results[0].speed)
 
     detections = []
 
