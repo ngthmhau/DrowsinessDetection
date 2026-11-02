@@ -1,395 +1,55 @@
+import { useEffect, useState } from 'react';
+import LiveDetection from './LiveDetection';
+import './App.css';
 
-import { useEffect, useRef, useState } from "react";
-import { createDrowsinessDetector } from "./utils/drowsinessDetector";
-import "./App.css";
-
-const API_URL = "http://127.0.0.1:8000/predict";
-
+const sessions = [
+  ['Late Afternoon Focus Session', 'Today, 2:15 PM', '1h 45m', 3],
+  ['Morning Research & Writing', 'Today, 9:30 AM', '2h 10m', 0],
+  ['Evening Coding Block', 'Yesterday, 8:00 PM', '1h 15m', 2],
+  ['Midday Analysis Run', 'Yesterday, 1:20 PM', '45m', 4],
+];
+const nav = [['Dashboard', '▦'], ['Live Detection', '▣'], ['History', '◷'], ['Reporting', '▤'], ['Support', '♧'], ['Settings', '⚙']];
+function Panel({ title, subtitle, children, className = '' }) {
+  return <section className={`panel ${className}`}><h2>{title}</h2>{subtitle && <p className="muted">{subtitle}</p>}{children}</section>;
+}
+function SessionTable({ query = '' }) {
+  const rows = sessions.filter(s => s[0].toLowerCase().includes(query.toLowerCase()));
+  return <div className="table-wrap"><table><thead><tr>{['Session Name', 'Timestamp', 'Duration', 'Alerts', 'Status'].map(x => <th key={x}>{x}</th>)}</tr></thead><tbody>{rows.map(([name, time, duration, alerts]) => <tr key={name}><td><span className={alerts ? 'red-dot' : 'green-dot'}>●</span> {name}</td><td>{time}</td><td>{duration}</td><td><span className={`badge ${alerts ? 'danger' : ''}`}>{alerts ? `${alerts} alerts` : '0 alerts (Safe)'}</span></td><td>Complete</td></tr>)}</tbody></table>{!rows.length && <p>No matching sample sessions.</p>}</div>;
+}
 export default function App() {
-  const videoRef = useRef(null);
-  const canvasRef = useRef(null);
-  const overlayRef = useRef(null);
-  const streamRef = useRef(null);
-  const busyRef = useRef(false);
-  const audioContextRef = useRef(null);
-  const alarmTimerRef = useRef(null);
-  const [running, setRunning] = useState(false);
-  const [detections, setDetections] = useState([]);
-  const [error, setError] = useState("");
-
+  const [page, setPage] = useState('Dashboard');
+  const [period, setPeriod] = useState('This Week');
+  const [query, setQuery] = useState('');
+  const [breakEnd, setBreakEnd] = useState(null);
+  const [remaining, setRemaining] = useState(0);
   useEffect(() => {
-    return () => {
-      //Tắt webcam
-      streamRef.current?.getTracks().forEach((track) => track.stop());
-      //Dừng bộ hẹn giờ phát âm thanh
-      if (alarmTimerRef.current !== null) {
-        clearInterval(alarmTimerRef.current);
-        alarmTimerRef.current = null;
-      }
-      // Giải phóng AudioContext
-      if (audioContextRef.current) {
-        audioContextRef.current.close();
-        audioContextRef.current = null;
-      }
-
-    };
-  }, []);
-
-  function playBeep() {
-    const audioCtx = audioContextRef.current;
-    if (!audioCtx || audioCtx.state !== "running") return;
-
-    const oscillator = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-
-    oscillator.type = "sine";
-    oscillator.frequency.value = 880;
-
-    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-
-    oscillator.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    oscillator.start();
-    oscillator.stop(audioCtx.currentTime + 0.25);
-  }
-
-  async function startCamera() {
-    try {
-      setError("");
-      if (!audioContextRef.current) {
-        audioContextRef.current = new AudioContext();
-      }
-
-      await audioContextRef.current.resume();
-
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-          frameRate: { ideal: 30 },
-        },
-        audio: false,
-      });
-
-      streamRef.current = stream;
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-
-      setRunning(true);
-    } catch (err) {
-      setError("Không mở được webcam: " + err.message);
-    }
-  }
-
-  const detectorRef = useRef(null);
-
-  if (detectorRef.current === null) {
-    detectorRef.current = createDrowsinessDetector();
-  }
-
-  const [drowsiness, setDrowsiness] = useState({
-    isDrowsy: false,
-    warnings: [],
-    durations: {},
-  });
-  function stopCamera() {
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-    setRunning(false);
-    setDetections([]);
-
-    detectorRef.current.reset();
-
-    setDrowsiness({
-      isDrowsy: false,
-      warnings: [],
-      durations: {},
-    });
-
-    const overlay = overlayRef.current;
-    if (overlay) {
-      overlay.getContext("2d")?.clearRect(
-        0, 0, overlay.width, overlay.height
-      );
-    }
-  }
-
-  useEffect(() => {
-    if (!running) return;
-
-    let active = true;
-
-    const interval = setInterval(async () => {
-      if (busyRef.current) return;
-
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-      const overlay = overlayRef.current;
-
-      if (!video || !canvas || !video.videoWidth) return;
-
-      busyRef.current = true;
-
-      try {
-        const videoWidth = video.videoWidth;
-        const videoHeight = video.videoHeight;
-
-        // Giảm kích thước ảnh gửi đến backend
-        const scale = Math.min(1, 640 / videoWidth);
-
-        canvas.width = Math.round(videoWidth * scale);
-        canvas.height = Math.round(videoHeight * scale);
-
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(
-          video,
-          0,
-          0,
-          canvas.width,
-          canvas.height
-        );
-
-        const blob = await new Promise((resolve) =>
-          canvas.toBlob(resolve, "image/jpeg", 0.8)
-        );
-
-        if (!blob || !active) return;
-
-        const formData = new FormData();
-        formData.append("file", blob, "frame.jpg");
-
-        const response = await fetch(API_URL, {
-          method: "POST",
-          body: formData,
-        });
-
-        if (!response.ok) {
-          throw new Error(`API error: ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        if (!active) return;
-
-        const items = data.detections || [];
-        setDetections(items);
-
-        const result = detectorRef.current.update(items);
-        setDrowsiness(result);
-        
-        if (overlay) {
-          overlay.width = videoWidth;
-          overlay.height = videoHeight;
-
-          const overlayCtx = overlay.getContext("2d");
-          overlayCtx.clearRect(
-            0,
-            0,
-            overlay.width,
-            overlay.height
-          );
-
-          items.forEach((item) => {
-            // Chuyển bbox từ kích thước ảnh gửi
-            // về kích thước webcam gốc
-            const [x1, y1, x2, y2] = item.bbox.map(
-              (value) => value / scale
-            );
-
-            // Lật tọa độ X vì webcam hiển thị như gương
-            const boxX = overlay.width - x2;
-            const boxY = y1;
-            const boxWidth = x2 - x1;
-            const boxHeight = y2 - y1;
-
-            const color = [
-              "eye_closed",
-              "yawn",
-              "head_dropped",
-            ].includes(item.class)
-              ? "#ef4444"
-              : "#22c55e";
-
-            // Vẽ bounding box
-            overlayCtx.strokeStyle = color;
-            overlayCtx.lineWidth = 3;
-            overlayCtx.strokeRect(
-              boxX,
-              boxY,
-              boxWidth,
-              boxHeight
-            );
-
-            // Vẽ nhãn không bị lật
-            const label =
-              `${item.class} ${(item.confidence * 100).toFixed(0)}%`;
-
-            overlayCtx.font = "16px Arial";
-
-            const labelWidth =
-              overlayCtx.measureText(label).width + 12;
-
-            const labelX = Math.max(
-              0,
-              Math.min(boxX, overlay.width - labelWidth)
-            );
-
-            const labelY = Math.max(24, boxY);
-
-            overlayCtx.fillStyle = color;
-            overlayCtx.fillRect(
-              labelX,
-              labelY - 24,
-              labelWidth,
-              24
-            );
-
-            overlayCtx.fillStyle = "#ffffff";
-            overlayCtx.fillText(
-              label,
-              labelX + 6,
-              labelY - 7
-            );
-          });
-        }
-
-        setError("");
-      } catch (err) {
-        if (active) setError(err.message);
-      } finally {
-        busyRef.current = false;
-      }
-    }, 100);
-
-    return () => {
-      active = false;
-      clearInterval(interval);
-    };
-  }, [running]);
-
-  useEffect(() => {
-    if (running && drowsiness.isDrowsy) {
-      if (alarmTimerRef.current === null) {
-        playBeep();
-
-        alarmTimerRef.current = setInterval(() => {
-          playBeep();
-        }, 700);
-      }
-    } else {
-      if (alarmTimerRef.current !== null) {
-        clearInterval(alarmTimerRef.current);
-        alarmTimerRef.current = null;
-      }
-    }
-
-    return () => {
-      if (alarmTimerRef.current !== null) {
-        clearInterval(alarmTimerRef.current);
-        alarmTimerRef.current = null;
-      }
-    };
-  }, [running, drowsiness.isDrowsy]);
-
-  return (
-    <main style={{ padding: 24, fontFamily: "Arial" }}>
-      <h1>SleepAlert - YOLOv8</h1>
-
-      <div
-        style={{
-          position: "relative",
-          maxWidth: 720,
-          lineHeight: 0,
-        }}
-      >
-        {/* Webcam hiển thị như gương */}
-        <video
-          ref={videoRef}
-          autoPlay
-          playsInline
-          muted
-          style={{
-            width: "100%",
-            borderRadius: 12,
-            transform: "scaleX(-1)",
-          }}
-        />
-
-        {/* Bounding box và nhãn không bị lật chữ */}
-        <canvas
-          ref={overlayRef}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-            pointerEvents: "none",
-          }}
-        />
-      </div>
-
-      {/* Canvas ẩn để gửi ảnh cho YOLO */}
-      <canvas
-        ref={canvasRef}
-        style={{ display: "none" }}
-      />
-
-      <div style={{ marginTop: 16 }}>
-        {!running ? (
-          <button onClick={startCamera}>
-            Bật webcam
-          </button>
-        ) : (
-          <button onClick={stopCamera}>
-            Tắt webcam
-          </button>
-        )}
-      </div>
-      <div style={{ marginTop: 20 }}>
-        <h2>Trạng thái SleepAlert</h2>
-
-        <h3
-          style={{
-            color: drowsiness.isDrowsy ? "#ef4444" : "#22c55e",
-          }}
-        >
-          {drowsiness.isDrowsy
-            ? "⚠️ CẢNH BÁO BUỒN NGỦ!"
-            : running
-              ? "Đang theo dõi"
-              : "Chưa bắt đầu"}
-        </h3>
-
-        {drowsiness.warnings.map((warning) => (
-          <p key={warning}>
-            Phát hiện: {warning}
-          </p>
-        ))}
-      </div>
-
-      {error && (
-        <p style={{ color: "red" }}>{error}</p>
-      )}
-
-      <h2>Kết quả nhận diện</h2>
-
-      {detections.length === 0 ? (
-        <p>Chưa có kết quả.</p>
-      ) : (
-        <ul>
-          {detections.map((item, index) => (
-            <li key={index}>
-              {item.class} -{" "}
-              {(item.confidence * 100).toFixed(1)}%
-            </li>
-          ))}
-        </ul>
-      )}
-    </main>
-  );
+    if (!breakEnd) return;
+    const tick = () => { const left = Math.max(0, Math.ceil((breakEnd - Date.now()) / 1000)); setRemaining(left); if (!left) setBreakEnd(null); };
+    tick(); const timer = setInterval(tick, 1000); return () => clearInterval(timer);
+  }, [breakEnd]);
+  const bars = period === 'This Week' ? [45, 58, 72, 76, 52, 39, 32] : [62, 45, 84, 67, 51, 38, 44];
+  const goLive = () => setPage('Live Detection');
+  return <div className="app-shell">
+    <aside className="sidebar"><div className="profile"><div className="avatar" aria-label="Sample profile">NP</div><strong>Nirmal Kumar P</strong><small>Sample profile · SleepAlert</small></div><nav aria-label="Main navigation">{nav.map(([name, icon]) => <button key={name} className={page === name ? 'active' : ''} onClick={() => setPage(name)}><span>{icon}</span>{name}{name === 'Live Detection' && <small>YOLOv8</small>}</button>)}</nav><div className="sidebar-footer">◉ SleepAlert<br/><small>Your wellbeing, in focus.</small></div></aside>
+    <div className="workspace"><header><div><span className="eyebrow">SLEEPALERT / YOUR OVERVIEW</span><h1>Welcome Nirmal !</h1></div><label className="search"><span>⌕</span><input aria-label="Search sample sessions" placeholder="Search sessions…" value={query} onChange={e => setQuery(e.target.value)}/></label><span className="header-mark" title="Local dashboard">✧</span></header>
+    <div className="toolbar"><div><strong>{page === 'Dashboard' ? 'Over View' : page}</strong> <span className="badge">● YOLOv8 ready</span></div><div className="toolbar-actions">{page === 'Dashboard' && <div className="segmented">{['This Week', 'Last 30 Days'].map(p => <button className={period === p ? 'selected' : ''} key={p} onClick={() => setPeriod(p)}>{p}</button>)}</div>}<button className="primary" onClick={goLive}>▣ Start Monitoring</button></div></div>
+    <div className="sample-notice">DEMO DATA · Profile, statistics, charts and sessions are illustrative. No history API is connected.</div>
+    <div hidden={page !== 'Live Detection'} className="live-page"><LiveDetection /></div>
+    {page === 'Dashboard' && <>
+      <section className="kpi-grid">{[['Total Monitoring Time', period === 'This Week' ? '12h 35m' : '48h 20m', '+18%', 'from last week'], ['Total Drowsiness Alerts', period === 'This Week' ? '18' : '64', '↘ −24%', 'reduced fatigue risk'], ['Monitoring Sessions', period === 'This Week' ? '9' : '32', '● 3 active', 'sample sessions'], ['Avg Session Duration', '1h 24m', 'Optimal', 'session length']].map(([label, value, badge, note], i) => <article className={`kpi ${i === 0 ? 'featured' : ''}`} key={label}><div className="kpi-label">{label}<span>↗</span></div><strong>{value}</strong><div><span className="badge">{badge}</span> <small>{note}</small></div></article>)}</section>
+      <div className="dashboard-grid"><div className="main-column">
+        <Panel title="Weekly Alert Analytics" subtitle={period === 'This Week' ? 'Drowsiness events tracked by day (Mon – Sun)' : 'Daily averages across the last 30 days · sample'}><div className="legend">■ Alerts (Peak) <span>■ Optimal Alertness</span></div><div className="bar-chart" role="img" aria-label="Sample alert distribution by weekday">{bars.map((height, i) => <div className="bar-column" key={i}><div className={`bar bar-${i}`} style={{height: `${height}%`}}><small>{[1, 2, 3, 5, 3, 2, 2][i]}</small></div><span>{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]}</span></div>)}</div></Panel>
+        <Panel title="Peak Drowsiness Hours" subtitle="Time of day distribution for sample drowsiness events"><span className="badge danger peak-label">● Critical Window: 13:00 – 15:00</span><div className="peak-chart"><svg viewBox="0 0 600 150" role="img" aria-label="Sample drowsiness peaks between 1 PM and 3 PM"><defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#0b7151" stopOpacity=".3"/><stop offset="1" stopColor="#0b7151" stopOpacity="0"/></linearGradient></defs><rect x="230" width="130" height="150" fill="#f8e6df"/><path d="M0 135 C100 120 180 95 240 45 S300 8 320 35 S380 75 430 90 S520 125 600 122 L600 150 L0 150Z" fill="url(#area)"/><path d="M0 135 C100 120 180 95 240 45 S300 8 320 35 S380 75 430 90 S520 125 600 122" fill="none" stroke="#086544" strokeWidth="3"/><circle cx="294" cy="28" r="7" fill="#c94444"/></svg><div className="axis">{['09:00','11:00','13:00','15:00','17:00','19:00'].map(t => <span key={t}>{t}</span>)}</div></div><p className="insight">♧ <span><strong>Sample insight:</strong> 62% of illustrative events occur between 1 PM and 3 PM. Consider a short break during longer sessions.</span></p></Panel>
+        <Panel title="Recent Monitoring Sessions" subtitle="Sample telemetry logs and detected drowsiness interventions"><button className="text-button history-link" onClick={() => setPage('History')}>View All History →</button><SessionTable query={query}/></Panel>
+      </div><div className="side-column"><section className="sentinel"><div>Live AI Sentinel <span className="badge">● Standby</span></div><div className="sentinel-symbol">◎</div><h2>Ready when you are.</h2><p>Webcam monitoring starts only after you open Live Detection and enable your camera.</p><button onClick={goLive}>▣ Start Monitoring</button><small>YOLOv8 · Eye-closure alerts ≥ 2 seconds</small></section>
+      <Panel title="Focus Rate" subtitle="Last 7 days · sample"><div className="focus-ring"><div><strong>92%</strong><span>Alert-Free Time</span></div></div><p className="focus-note">Share of monitored time without alerts; not a measurement of attention.</p><div className="focus-legend"><span>● Optimal<br/>88.5%</span><span>● Mild<br/>8.2%</span><span>● Severe<br/>3.3%</span></div></Panel>
+      <Panel title="Smart Break Alert" className="break-card"><span className="break-icon">☕</span><p className="muted">Give your eyes a moment to rest. Start a five-minute break whenever you need one.</p><button className="secondary" onClick={() => { if (breakEnd) { setBreakEnd(null); setRemaining(0); } else {setRemaining(300); setBreakEnd(Date.now() + 300000);} }}>{breakEnd ? `Cancel break · ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2,'0')}` : '♧ Initiate 5-Min Microbreak'}</button><span className="sr-only" role="status">{breakEnd ? 'Break timer running' : 'Break timer idle'}</span></Panel></div></div>
+    </>}
+    {page === 'History' && <Panel title="Monitoring History" subtitle="Sample sessions only — live sessions are not persisted yet."><SessionTable query={query}/></Panel>}
+    {page === 'Reporting' && <Panel title="Reporting"><p>Reports will be available when a monitoring history API is connected. The dashboard currently shows clearly marked sample analytics.</p></Panel>}
+    {page === 'Support' && <Panel title="Monitoring help"><p>Open Live Detection, enable your webcam, and allow camera access. Keep your face visible. Eye closure for at least two seconds triggers an audible alert.</p><p>For connection errors, run the YOLOv8 backend on port 8000. Camera access requires localhost or HTTPS.</p></Panel>}
+    {page === 'Settings' && <Panel title="Detection settings"><p>Eye closure threshold: 2 seconds · Minimum confidence: 50%.</p><p>Profile and account features are not connected. The camera and microphone are never enabled by this dashboard automatically.</p></Panel>}
+    <footer>SleepAlert <span>Mindful work. Safer sessions.</span></footer></div>
+    <nav className="bottom-nav" aria-label="Mobile navigation">{nav.slice(0,4).map(([name,icon]) => <button key={name} className={page === name ? 'active' : ''} onClick={() => setPage(name)}><span>{icon}</span>{name === 'Live Detection' ? 'Live' : name}</button>)}<button className={page === 'Settings' ? 'active' : ''} onClick={() => setPage('Settings')}><span>⚙</span>Settings</button></nav>
+  </div>;
 }
