@@ -1,0 +1,728 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import { CameraView, useCameraPermissions } from "expo-camera";
+import { useAudioPlayer, setAudioModeAsync } from "expo-audio";
+import { createDrowsinessDetector } from "./src/drowsinessDetector";
+import { applyPlatformStyles, getLayout } from "./src/platformStyles";
+
+const C = {
+  dark: "#07553b",
+  green: "#08754f",
+  mint: "#e9fbf1",
+  pale: "#f1faf4",
+  border: "#d5efe1",
+  text: "#164b39",
+  muted: "#6b9483",
+  red: "#b72f37",
+};
+const sampleSessions = [
+  ["Late Afternoon Focus Session", "1h 45m", 3],
+  ["Morning Research & Writing", "2h 10m", 0],
+  ["Evening Coding Block", "1h 15m", 2],
+  ["Midday Analysis Run", "45m", 4],
+];
+const pages = [
+  ["Dashboard", "▦"],
+  ["Live", "▣"],
+  ["History", "◷"],
+  ["Reporting", "▤"],
+  ["Settings", "⚙"],
+];
+const demo =
+  "DỮ LIỆU MẪU · Chưa có API lịch sử; các thống kê dưới đây chỉ minh họa.";
+function Txt({ children, style, ...props }) {
+  return (
+    <Text style={[styles.text, style]} {...props}>
+      {children}
+    </Text>
+  );
+}
+function Button({ children, onPress, secondary = false, style }) {
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[styles.button, secondary && styles.buttonSecondary, style]}
+    >
+      <Txt style={[styles.buttonText, secondary && { color: C.dark }]}>
+        {children}
+      </Txt>
+    </TouchableOpacity>
+  );
+}
+function Card({ title, subtitle, children, style }) {
+  return (
+    <View style={[styles.card, style]}>
+      <Txt style={styles.cardTitle}>{title}</Txt>
+      {subtitle && <Txt style={styles.muted}>{subtitle}</Txt>}
+      {children}
+    </View>
+  );
+}
+function Dashboard({ goLive, setPage, layout }) {
+  const { wide } = layout;
+  const [period, setPeriod] = useState("Tuần này");
+  const [breakEnd, setBreakEnd] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (!breakEnd) return;
+    const id = setInterval(() => {
+      const left = Math.max(0, Math.ceil((breakEnd - Date.now()) / 1000));
+      setSeconds(left);
+      if (!left) setBreakEnd(0);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [breakEnd]);
+  const bars =
+    period === "Tuần này" ? [1, 2, 3, 5, 3, 2, 2] : [3, 2, 4, 3, 2, 1, 2];
+  return (
+    <>
+      <View style={styles.headingRow}>
+        <View>
+          <Txt style={styles.eyebrow}>SLEEPALERT / OVERVIEW</Txt>
+          <Txt style={styles.heading}>Welcome!</Txt>
+        </View>
+        <Button onPress={goLive}>▣ Start Monitoring</Button>
+      </View>
+      <Txt style={styles.demo}>{demo}</Txt>
+      <View style={styles.kpis}>
+        {[
+          ["Total Monitoring Time", "12h 35m", "+18%"],
+          ["Drowsiness Alerts", "18", "−24%"],
+          ["Monitoring Sessions", "9", "3 active"],
+          ["Avg Session Duration", "1h 24m", "Optimal"],
+        ].map(([label, value, tag], i) => (
+          <View
+            key={label}
+            style={[
+              styles.kpi,
+              i === 0 && styles.kpiFeatured,
+              { width: layout.kpiWidth },
+            ]}
+          >
+            <Txt style={[styles.kpiLabel, i === 0 && styles.white]}>
+              {label}
+            </Txt>
+            <Txt style={[styles.kpiValue, i === 0 && styles.white]}>
+              {period === "30 ngày" && i === 0
+                ? "48h 20m"
+                : period === "30 ngày" && i === 1
+                  ? "64"
+                  : value}
+            </Txt>
+            <Txt style={[styles.pill, i === 0 && styles.pillLight]}>{tag}</Txt>
+          </View>
+        ))}
+      </View>
+      <View style={[styles.columns, wide && { flexDirection: "row" }]}>
+        <View style={{ flex: wide ? layout.mainColumnFlex : undefined }}>
+          <Card
+            title="Weekly Alert Analytics"
+            subtitle="Drowsiness events by day · sample"
+          >
+            <View style={styles.segment}>
+              {["Tuần này", "30 ngày"].map((x) => (
+                <Button
+                  key={x}
+                  secondary={period !== x}
+                  onPress={() => setPeriod(x)}
+                  style={{ flex: 1, marginHorizontal: 3 }}
+                >
+                  {x}
+                </Button>
+              ))}
+            </View>
+            <View style={styles.chart}>
+              {bars.map((v, i) => (
+                <View key={i} style={styles.chartCol}>
+                  <Txt style={styles.chartNumber}>{v}</Txt>
+                  <View
+                    style={[
+                      styles.bar,
+                      {
+                        height: 24 + v * 22,
+                        backgroundColor:
+                          i === 3 ? C.dark : i === 2 ? "#68dfac" : "#b9efd1",
+                      },
+                    ]}
+                  />
+                  <Txt style={styles.axis}>
+                    {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i]}
+                  </Txt>
+                </View>
+              ))}
+            </View>
+          </Card>
+          <Card
+            title="Peak Drowsiness Hours"
+            subtitle="Sample time-of-day distribution"
+          >
+            <Txt style={styles.critical}>● Critical Window: 13:00 – 15:00</Txt>
+            <View style={styles.peakBars}>
+              {[16, 23, 37, 64, 98, 72, 42, 29, 18].map((n, i) => (
+                <View
+                  key={i}
+                  style={{
+                    flex: 1,
+                    backgroundColor: i === 4 ? C.red : C.green,
+                    height: n,
+                    borderTopLeftRadius: 7,
+                    borderTopRightRadius: 7,
+                    marginHorizontal: 3,
+                  }}
+                />
+              ))}
+            </View>
+            <View style={styles.rowBetween}>
+              <Txt style={styles.axis}>09:00</Txt>
+              <Txt style={styles.axis}>13:00</Txt>
+              <Txt style={styles.axis}>19:00</Txt>
+            </View>
+            <Txt style={styles.insight}>
+              Sample insight: 62% of illustrative events occur between 1 PM and
+              3 PM.
+            </Txt>
+          </Card>
+          <Card
+            title="Recent Monitoring Sessions"
+            subtitle="Sample logs — not saved from your camera"
+          >
+            <SessionRows />
+            <Button secondary onPress={() => setPage("History")}>
+              View All History →
+            </Button>
+          </Card>
+        </View>
+        <View style={{ flex: wide ? layout.sideColumnFlex : undefined }}>
+          <Card title="Live AI Sentinel" style={styles.sentinel}>
+            <Txt
+              style={[styles.muted, { color: "#bdebd2", marginVertical: 18 }]}
+            >
+              YOLOv8 · Eye closure alert ≥ 2 seconds
+            </Txt>
+            <Button onPress={goLive}>Start Monitoring</Button>
+          </Card>
+          <Card title="Focus Rate" subtitle="Last 7 days · sample">
+            <View style={styles.focus}>
+              <Txt style={styles.focusValue}>92%</Txt>
+              <Txt style={styles.muted}>Alert-Free Time</Txt>
+            </View>
+            <Txt style={styles.muted}>
+              Tỷ lệ thời gian không có cảnh báo; không phải phép đo mức độ tập
+              trung.
+            </Txt>
+            <Txt style={[styles.muted, { marginTop: 10 }]}>
+              ● Optimal 88.5% ● Mild 8.2% ● Severe 3.3%
+            </Txt>
+          </Card>
+          <Card title="Smart Break Alert">
+            <Txt style={[styles.muted, { marginVertical: 14 }]}>
+              Give your eyes a moment to rest.
+            </Txt>
+            <Button
+              secondary
+              onPress={() => {
+                if (breakEnd) {
+                  setBreakEnd(0);
+                  setSeconds(0);
+                } else {
+                  setBreakEnd(Date.now() + 300000);
+                  setSeconds(300);
+                }
+              }}
+            >
+              {breakEnd
+                ? `Cancel break · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
+                : "☕ Initiate 5-Min Microbreak"}
+            </Button>
+          </Card>
+        </View>
+      </View>
+    </>
+  );
+}
+function SessionRows() {
+  return sampleSessions.map(([name, duration, alerts]) => (
+    <View key={name} style={styles.session}>
+      <Txt style={{ flex: 1, fontSize: 12 }}>
+        {alerts ? "🔴" : "🟢"} {name}
+      </Txt>
+      <Txt style={styles.muted}>
+        {duration} · {alerts} alerts
+      </Txt>
+    </View>
+  ));
+}
+function Live({ apiUrl }) {
+  const camera = useRef(null),
+    detector = useRef(createDrowsinessDetector()),
+    busy = useRef(false),
+    active = useRef(false),
+    ready = useRef(false);
+  const [permission, requestPermission] = useCameraPermissions();
+  const [running, setRunning] = useState(false),
+    [result, setResult] = useState({ isDrowsy: false, warnings: [] }),
+    [detections, setDetections] = useState([]),
+    [error, setError] = useState("");
+  const player = useAudioPlayer(require("./assets/alarm.wav"));
+  useEffect(() => {
+    setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (!running || !result.isDrowsy) return;
+    const beep = () => {
+      player
+        .seekTo(0)
+        .then(() => player.play())
+        .catch(() => {});
+    };
+    beep();
+    const id = setInterval(beep, 700);
+    return () => clearInterval(id);
+  }, [running, result.isDrowsy, player]);
+  useEffect(() => {
+    active.current = running;
+    if (!running) return;
+    const id = setInterval(async () => {
+      if (busy.current || !ready.current || !camera.current) return;
+      busy.current = true;
+      try {
+        const picture = await camera.current.takePictureAsync({
+          quality: 0.5,
+          skipProcessing: false,
+          base64: Platform.OS === "web",
+        });
+        if (!picture || !active.current) return;
+        const form = new FormData();
+        if (Platform.OS === "web") {
+          const photoUrl = picture.uri.startsWith("data:")
+            ? picture.uri
+            : `data:image/jpeg;base64,${picture.base64 || picture.uri}`;
+          const blob = await (await fetch(photoUrl)).blob();
+          form.append("file", blob, "frame.jpg");
+        } else
+          form.append("file", {
+            uri: picture.uri,
+            name: "frame.jpg",
+            type: "image/jpeg",
+          });
+        const response = await fetch(`${apiUrl.replace(/\/$/, "")}/predict`, {
+          method: "POST",
+          body: form,
+        });
+        if (!response.ok) throw Error(`API ${response.status}`);
+        const data = await response.json();
+        if (!active.current) return;
+        const items = data.detections || [];
+        setDetections(items);
+        setResult(detector.current.update(items));
+        setError("");
+      } catch (e) {
+        if (active.current) setError(`Không kết nối được API: ${e.message}`);
+      } finally {
+        busy.current = false;
+      }
+    }, 500);
+    return () => {
+      active.current = false;
+      clearInterval(id);
+    };
+  }, [running, apiUrl]);
+  useEffect(
+    () => () => {
+      active.current = false;
+      ready.current = false;
+      detector.current.reset();
+    },
+    [],
+  );
+  const stop = () => {
+    setRunning(false);
+    ready.current = false;
+    detector.current.reset();
+    setResult({ isDrowsy: false, warnings: [] });
+    setDetections([]);
+    player.pause();
+  };
+  const start = async () => {
+    setError("");
+    if (!/^https?:\/\//.test(apiUrl)) {
+      setError("Nhập URL backend hợp lệ trong Settings");
+      return;
+    }
+    const p = permission?.granted ? permission : await requestPermission();
+    if (!p?.granted) {
+      setError("Cần cấp quyền camera để theo dõi.");
+      return;
+    }
+    setRunning(true);
+  };
+  return (
+    <>
+      <Txt style={styles.heading}>Live Detection</Txt>
+      <Txt style={styles.demo}>
+        Camera chỉ mở khi bấm Start. Để theo dõi liên tục, hãy giữ trang này ở
+        phía trước.
+      </Txt>
+      <Card >
+        <View style={styles.cameraBox}>
+          {running ? (
+            <CameraView
+              ref={camera}
+              style={styles.camera}
+              facing="front"
+              zoom={0}
+              ratio={Platform.OS === "android" ? "4:3" : undefined}
+              mirror
+              onCameraReady={() => {
+                ready.current = true;
+              }}
+              onMountError={(e) => setError(e.message)}
+            />
+          ) : (
+            <Txt style={{ color: "#b7d9c7" }}>Camera đang tắt</Txt>
+          )}
+        </View>
+        <Button onPress={running ? stop : start} style={{ marginTop: 15 }}>
+          {running ? "■ Stop Monitoring" : "▣ Start Monitoring"}
+        </Button>
+      </Card>
+      <Card title="SleepAlert Status">
+        <Txt
+          style={{
+            fontSize: 19,
+            fontWeight: "700",
+            color: result.isDrowsy ? C.red : C.green,
+          }}
+        >
+          {result.isDrowsy
+            ? "⚠ CẢNH BÁO BUỒN NGỦ!"
+            : running
+              ? "Đang theo dõi"
+              : "Chưa bắt đầu"}
+        </Txt>
+        <Txt style={[styles.muted, { marginTop: 8 }]}>
+          Mắt nhắm liên tục ≥ 2 giây sẽ phát cảnh báo âm thanh.
+        </Txt>
+        {error ? (
+          <Txt style={{ color: C.red, marginTop: 10 }}>{error}</Txt>
+        ) : null}
+      </Card>
+      <Card title="Kết quả nhận diện">
+        <Txt style={styles.muted}>
+          {detections.length
+            ? detections
+                .map((x) => `${x.class} ${Math.round(x.confidence * 100)}%`)
+                .join(" · ")
+            : "Chưa có kết quả."}
+        </Txt>
+      </Card>
+    </>
+  );
+}
+export default function App() {
+  const { width } = useWindowDimensions();
+  const layout = getLayout(width);
+  const { wide } = layout;
+  const [page, setPage] = useState("Dashboard"),
+    [apiUrl, setApiUrl] = useState(
+      process.env.EXPO_PUBLIC_API_URL ||
+        (Platform.OS === "web" ? "http://127.0.0.1:8000" : ""),
+    );
+  return (
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="dark-content" />
+      <View style={styles.layout}>
+        {wide && (
+          <View style={styles.sidebar}>
+            <Txt style={styles.brand}>◉ SleepAlert</Txt>
+            <Txt style={{ color: "#abd9bf", marginBottom: 35 }}>
+              Your wellbeing, in focus.
+            </Txt>
+            {pages.map(([name, icon]) => (
+              <TouchableOpacity
+                key={name}
+                onPress={() => setPage(name)}
+                style={[styles.sideItem, page === name && styles.sideActive]}
+              >
+                <Txt style={{ color: page === name ? C.dark : "white" }}>
+                  {icon} {name}
+                </Txt>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+        <View style={{ flex: 1 }}>
+          <ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+          >
+            {page === "Dashboard" ? (
+              <Dashboard
+                goLive={() => setPage("Live")}
+                setPage={setPage}
+                layout={layout}
+              />
+            ) : page === "Live" ? (
+              <Live apiUrl={apiUrl} />
+            ) : page === "History" ? (
+              <>
+                <Txt style={styles.heading}>Monitoring History</Txt>
+                <Txt style={styles.demo}>{demo}</Txt>
+                <Card title="Recent Monitoring Sessions">
+                  <SessionRows />
+                </Card>
+              </>
+            ) : page === "Reporting" ? (
+              <>
+                <Txt style={styles.heading}>Reporting</Txt>
+                <Card title="Reports">
+                  <Txt style={styles.muted}>
+                    Reports will be available when a monitoring history API is
+                    connected.
+                  </Txt>
+                </Card>
+              </>
+            ) : (
+              <>
+                <Txt style={styles.heading}>Settings</Txt>
+                <Card
+                  title="Backend address"
+                  subtitle="Use your computer's LAN IP when testing on a real phone."
+                >
+                  <TextInput
+                    value={apiUrl}
+                    onChangeText={setApiUrl}
+                    autoCapitalize="none"
+                    keyboardType="url"
+                    style={styles.input}
+                    placeholder="http://<IP-máy-tính>:8000"
+                  />
+                  <Txt style={[styles.muted, { marginTop: 12 }]}>
+                    Keep your phone and backend computer on the same Wi-Fi.
+                    Backend: uvicorn backend.main:app --host 0.0.0.0 --port 8000
+                  </Txt>
+                </Card>
+                <Card title="Detection settings">
+                  <Txt style={styles.muted}>
+                    Eye closure: 2 seconds · Minimum confidence: 50%.
+                  </Txt>
+                </Card>
+              </>
+            )}
+          </ScrollView>
+          {!wide && (
+            <View style={styles.bottom}>
+              {pages.map(([name, icon]) => (
+                <TouchableOpacity
+                  key={name}
+                  onPress={() => setPage(name)}
+                  style={styles.bottomItem}
+                >
+                  <Txt
+                    style={{
+                      color: page === name ? C.dark : C.muted,
+                      fontSize: 20,
+                    }}
+                  >
+                    {icon}
+                  </Txt>
+                  <Txt
+                    style={{
+                      color: page === name ? C.dark : C.muted,
+                      fontSize: 10,
+                    }}
+                  >
+                    {name}
+                  </Txt>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+const styles = StyleSheet.create(applyPlatformStyles({
+  safe: { flex: 1, backgroundColor: C.pale },
+  layout: { flex: 1, flexDirection: "row" },
+  sidebar: { width: 225, backgroundColor: "#084b36", padding: 22 },
+  brand: { fontSize: 22, fontWeight: "800", color: "white", marginBottom: 8 },
+  sideItem: { padding: 14, borderRadius: 12, marginBottom: 7 },
+  sideActive: { backgroundColor: "#e9fbf1" },
+  content: {
+    padding: 18,
+    paddingBottom: 35,
+    maxWidth: 1200,
+    width: "100%",
+    alignSelf: "center",
+  },
+  text: { color: C.text },
+  heading: { fontSize: 27, fontWeight: "800", color: C.dark },
+  eyebrow: { color: C.muted, fontSize: 10, letterSpacing: 2, marginBottom: 5 },
+  headingRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 16,
+  },
+  demo: {
+    backgroundColor: "#e4f5eb",
+    borderWidth: 1,
+    borderColor: C.border,
+    padding: 11,
+    borderRadius: 9,
+    color: "#4f8269",
+    fontSize: 11,
+    marginBottom: 16,
+  },
+  button: {
+    backgroundColor: C.dark,
+    paddingVertical: 11,
+    paddingHorizontal: 13,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonSecondary: {
+    backgroundColor: "#edfbf3",
+    borderWidth: 1,
+    borderColor: "#bdebd2",
+  },
+  buttonText: { color: "white", fontSize: 12, fontWeight: "700" },
+  card: {
+    backgroundColor: "white",
+    borderWidth: 1,
+    borderColor: C.border,
+    borderRadius: 15,
+    padding: 18,
+    marginBottom: 15,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: C.dark,
+    marginBottom: 4,
+  },
+  muted: { fontSize: 11, color: C.muted, lineHeight: 17 },
+  kpis: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    marginBottom: 3,
+  },
+  kpi: {
+    backgroundColor: "white",
+    borderColor: C.border,
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 15,
+    marginBottom: 12,
+    minHeight: 130,
+    justifyContent: "space-between",
+  },
+  kpiFeatured: { backgroundColor: C.dark },
+  kpiLabel: { fontSize: 11, color: "#477463" },
+  kpiValue: { fontSize: 26, fontWeight: "800", color: C.dark },
+  white: { color: "white" },
+  pill: {
+    alignSelf: "flex-start",
+    backgroundColor: "#e5f9ee",
+    color: C.green,
+    borderRadius: 9,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    fontSize: 10,
+  },
+  pillLight: { color: "white", backgroundColor: "#397e60" },
+  columns: { gap: 14 },
+  segment: { flexDirection: "row", marginVertical: 13 },
+  chart: {
+    height: 170,
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-around",
+  },
+  chartCol: { alignItems: "center", flex: 1 },
+  bar: { width: "65%", maxWidth: 44, borderRadius: 9 },
+  chartNumber: { fontSize: 10, color: C.green, marginBottom: 5 },
+  axis: { fontSize: 10, color: C.muted, marginTop: 7 },
+  critical: { color: C.red, fontSize: 11, marginTop: 11 },
+  peakBars: {
+    height: 105,
+    flexDirection: "row",
+    alignItems: "flex-end",
+    marginTop: 15,
+    backgroundColor: "#f2faf5",
+    borderRadius: 8,
+    paddingHorizontal: 5,
+  },
+  rowBetween: { flexDirection: "row", justifyContent: "space-between" },
+  insight: {
+    fontSize: 11,
+    color: "#4e8069",
+    backgroundColor: "#effbf4",
+    padding: 11,
+    borderRadius: 8,
+    marginTop: 15,
+  },
+  session: {
+    borderBottomWidth: 1,
+    borderBottomColor: "#e5f4ec",
+    paddingVertical: 11,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  sentinel: { backgroundColor: "#0b5a40" },
+  focus: {
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    borderWidth: 13,
+    borderColor: C.dark,
+    alignSelf: "center",
+    margin: 20,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  focusValue: { fontSize: 30, color: C.dark, fontWeight: "800" },
+  cameraBox: {
+    height: 310,
+    backgroundColor: "#113426",
+    borderRadius: 12,
+    overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  camera: { width: "100%", height: "100%" },
+  input: {
+    borderWidth: 1,
+    borderColor: C.border,
+    padding: 12,
+    borderRadius: 8,
+    color: C.dark,
+    marginTop: 10,
+  },
+  bottom: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    backgroundColor: "white",
+    borderTopWidth: 1,
+    borderTopColor: C.border,
+    paddingVertical: 9,
+  },
+  bottomItem: { alignItems: "center", minWidth: 53 },
+}));

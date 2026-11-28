@@ -1,16 +1,7 @@
-# React + Vite
+# SleepAlert Expo Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The canonical frontend is a React Native + Expo application for Android, iOS, and Web.
 
-Currently, two official plugins are available:
+From this directory, run `npm install` and `npm start`. Press `w` for Web or scan the Expo Go QR code for Android/iOS. See the repository root `README.md` for backend configuration and the architecture guide in `docs/architecture.md`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The app uses Web `getUserMedia` frames and Expo Camera temporary captures on native. Both call the existing FastAPI `/predict` endpoint. Dashboard/history information remains sample data until a history API exists.

@@ -9,6 +9,10 @@ __pycache__/
 node_modules/
 frontend/dist/
 dist/
+**/.expo/
+**/dist/
+ml/runs/
+ml/__pycache__/
 
 # Environment variables / secrets
 .env
