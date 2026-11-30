@@ -1,29 +1,69 @@
 import { Dimensions, Platform, StatusBar, TouchableOpacity, View } from "react-native";
+import {
+  ChartColumnIncreasing,
+  Clock3,
+  Coffee,
+  Eye,
+  FileText,
+  LayoutDashboard,
+  Settings as SettingsIcon,
+  Video,
+} from "lucide-react-native";
 import { C } from "../../shared/theme";
 import { mobileTabs, pages } from "./navigationItems";
 import styles from "../../shared/styles";
 import { Txt } from "../../shared/components/UI";
+import SidebarDriveIllustration from "./SidebarDriveIllustration";
+
+const pageIcons = {
+  Dashboard: LayoutDashboard,
+  Live: Video,
+  History: ChartColumnIncreasing,
+  Reporting: FileText,
+  Settings: SettingsIcon,
+  Rest: Coffee,
+};
 
 export function SidebarNavigation({ page, onNavigate }) {
   return (
     <View style={styles.sidebar}>
-      <Txt style={styles.brand}>◉ SleepAlert</Txt>
-      <Txt style={{ color: "#abd9bf", marginBottom: 35 }}>
-        Your wellbeing, in focus.
-      </Txt>
-      {pages.map(([name, icon]) => (
-        <TouchableOpacity
-          key={name}
-          accessibilityRole="button"
-          accessibilityState={{ selected: page === name }}
-          onPress={() => onNavigate(name)}
-          style={[styles.sideItem, page === name && styles.sideActive]}
-        >
-          <Txt style={{ color: page === name ? C.dark : "white" }}>
-            {icon} {name}
-          </Txt>
-        </TouchableOpacity>
-      ))}
+      <View style={styles.sidebarBrandRow}>
+        <View style={styles.sidebarLogo}>
+          <Eye size={23} color={C.primary} strokeWidth={2.2} />
+        </View>
+        <View>
+          <Txt style={styles.brand}>SleepAlert</Txt>
+          <Txt style={styles.sidebarSubtitle}>Drowsiness detection</Txt>
+        </View>
+      </View>
+
+      <View style={styles.sidebarMenu}>
+        {pages.map(([name]) => {
+          const Icon = pageIcons[name];
+          const active = page === name;
+          return (
+            <TouchableOpacity
+              key={name}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => onNavigate(name)}
+              style={[styles.sideItem, active && styles.sideActive]}
+            >
+              <Icon
+                size={19}
+                color={active ? C.primary : C.muted}
+                strokeWidth={2}
+              />
+              <Txt style={[styles.sideLabel, active && styles.sideLabelActive]}>
+                {name === "Live" ? "Live Monitoring" : name}
+              </Txt>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      <View style={{ flex: 1 }} />
+      <SidebarDriveIllustration />
     </View>
   );
 }
@@ -43,8 +83,10 @@ export function BottomNavigation({
             (StatusBar.currentHeight || 0),
         )
       : 0;
-  const renderTab = ({ page: target, label, icon }) => {
+  const renderTab = ({ page: target, label }) => {
     const active = page === target;
+    const Icon = pageIcons[target] || Clock3;
+    const color = active ? C.primary : C.muted;
     return (
       <TouchableOpacity
         key={target}
@@ -54,7 +96,7 @@ export function BottomNavigation({
         onPress={() => onNavigate(target)}
         style={styles.bottomItem}
       >
-        <Txt style={[styles.bottomIcon, active && styles.bottomActive]}>{icon}</Txt>
+        <Icon size={21} color={color} strokeWidth={2} />
         <Txt style={[styles.bottomLabel, active && styles.bottomActive]}>
           {label}
         </Txt>

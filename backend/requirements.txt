@@ -4,3 +4,6 @@ ultralytics
 opencv-python
 numpy
 python-multipart
+pymongo>=4.13,<5
+python-dotenv>=1.0,<2
+PyJWT>=2.10,<3

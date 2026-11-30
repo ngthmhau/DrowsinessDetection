@@ -3,18 +3,17 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ALARM_OPTIONS, DEFAULT_ALARM_ID } from "./alarmSounds";
 import { isSavedAlarmAvailable } from "./customAlarmFile";
 
-const ALARM_STORAGE_KEY = "sleepalert.alarmSound";
-const CUSTOM_ALARM_STORAGE_KEY = "sleepalert.customAlarm";
-
-export function useAlarmSettings() {
+export function useAlarmSettings(kind = "drowsiness") {
+  const alarmStorageKey = kind === "break" ? "sleepalert.breakAlarmSound" : "sleepalert.alarmSound";
+  const customStorageKey = kind === "break" ? "sleepalert.breakCustomAlarm" : "sleepalert.customAlarm";
   const [alarmId, setAlarmId] = useState(DEFAULT_ALARM_ID);
   const [customAlarm, setCustomAlarm] = useState(null);
 
   useEffect(() => {
     let active = true;
     Promise.all([
-      AsyncStorage.getItem(ALARM_STORAGE_KEY),
-      AsyncStorage.getItem(CUSTOM_ALARM_STORAGE_KEY),
+      AsyncStorage.getItem(alarmStorageKey),
+      AsyncStorage.getItem(customStorageKey),
     ])
       .then(([storedId, storedCustom]) => {
         if (!active) return;
@@ -30,16 +29,16 @@ export function useAlarmSettings() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [alarmStorageKey, customStorageKey]);
 
   function changeAlarm(id) {
     setAlarmId(id);
-    AsyncStorage.setItem(ALARM_STORAGE_KEY, id).catch(() => {});
+    AsyncStorage.setItem(alarmStorageKey, id).catch(() => {});
   }
 
   async function saveCustomAlarm(alarm) {
-    await AsyncStorage.setItem(CUSTOM_ALARM_STORAGE_KEY, JSON.stringify(alarm));
-    await AsyncStorage.setItem(ALARM_STORAGE_KEY, "custom");
+    await AsyncStorage.setItem(customStorageKey, JSON.stringify(alarm));
+    await AsyncStorage.setItem(alarmStorageKey, "custom");
     setCustomAlarm(alarm);
     setAlarmId("custom");
   }

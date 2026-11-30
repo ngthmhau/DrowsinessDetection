@@ -1,14 +1,34 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import styles from "../styles";
 import { C } from "../theme";
 
+const interFamilies = {
+  400: "Inter_400Regular",
+  500: "Inter_500Medium",
+  600: "Inter_600SemiBold",
+  700: "Inter_700Bold",
+  800: "Inter_800ExtraBold",
+  900: "Inter_900Black",
+};
+
+function getInterFamily(weight) {
+  const value = weight === "bold" ? 700 : Number(weight || 400);
+  const supportedWeight = [400, 500, 600, 700, 800, 900].find(
+    (candidate) => candidate >= value,
+  ) || 900;
+  return interFamilies[supportedWeight];
+}
+
 export function Txt({ children, style, ...props }) {
+  const flattenedStyle = StyleSheet.flatten(style) || {};
+  const fontFamily = flattenedStyle.fontFamily || getInterFamily(flattenedStyle.fontWeight);
   return (
-    <Text style={[styles.text, style]} {...props}>
+    <Text style={[styles.text, { fontFamily }, style]} {...props}>
       {children}
     </Text>
   );
 }
+
 export function Button({ children, onPress, secondary = false, style }) {
   return (
     <TouchableOpacity
@@ -22,6 +42,7 @@ export function Button({ children, onPress, secondary = false, style }) {
     </TouchableOpacity>
   );
 }
+
 export function Card({ title, subtitle, children, style }) {
   return (
     <View style={[styles.card, style]}>
@@ -31,4 +52,3 @@ export function Card({ title, subtitle, children, style }) {
     </View>
   );
 }
-

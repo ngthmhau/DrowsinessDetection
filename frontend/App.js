@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black } from "@expo-google-fonts/inter";
 import {
   Platform,
   SafeAreaView,
@@ -14,51 +15,87 @@ import {
   SidebarNavigation,
 } from "./src/features/navigation/Navigation";
 import Dashboard from "./src/features/dashboard/DashboardScreen";
+import AuthScreen from "./src/features/auth/AuthScreen";
+import { useAuth } from "./src/features/auth/useAuth";
 import History from "./src/features/history/HistoryScreen";
+import { useHistory } from "./src/features/history/useHistory";
 import Live from "./src/features/live/LiveScreen";
+import ModeSelectionScreen from "./src/features/live/ModeSelectionScreen";
 import Reporting from "./src/features/reporting/ReportingScreen";
 import Rest from "./src/features/rest/RestScreen";
 import Settings from "./src/features/settings/SettingsScreen";
 import { useAlarmSettings } from "./src/features/settings/useAlarmSettings";
 import { useBreakTimer } from "./src/features/rest/useBreakTimer";
+import { useBreakCompletionAlarm } from "./src/features/rest/useBreakCompletionAlarm";
 import { useBackendUrl } from "./src/features/settings/useBackendUrl";
 import { C } from "./src/shared/theme";
+import { requestLocationPermission } from "./src/features/live/location";
 
 export default function App() {
+  useEffect(() => {
+    if (Platform.OS === "web" && window.isSecureContext) {
+      requestLocationPermission().catch(() => {});
+    }
+  }, []);
+
+  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black });
   const { width } = useWindowDimensions();
   const layout = getLayout(width);
   const { wide } = layout;
   const [page, setPage] = useState("Dashboard");
   const [monitoringRequested, setMonitoringRequested] = useState(false);
-  const { apiUrl, changeApiUrl, suggestedUrl } = useBackendUrl();
+  const [monitoringMode, setMonitoringMode] = useState(null);
+  const { apiUrl, changeApiUrl, suggestedUrl, ready: backendUrlReady } = useBackendUrl();
+  const auth = useAuth(apiUrl, backendUrlReady);
+  const history = useHistory(apiUrl, auth.token);
   const { alarmId, customAlarm, changeAlarm, saveCustomAlarm } =
     useAlarmSettings();
-  const { seconds, isBreakActive, toggleBreak } = useBreakTimer();
-  const nativeCameraMode = Platform.OS !== "web" && !wide && page === "Live";
+  const breakAlarmSettings = useAlarmSettings("break");
+  const breakTimer = useBreakTimer();
+  const breakAlarm = useBreakCompletionAlarm(
+    breakTimer.status, breakAlarmSettings.alarmId, breakAlarmSettings.customAlarm,
+  );
+  const { seconds, isBreakActive } = breakTimer;
+  const toggleBreak = () => {
+    if (breakTimer.status !== "running" && breakTimer.status !== "paused") {
+      breakAlarm.prepareSound();
+    }
+    breakTimer.toggleBreak();
+  };
+  const nativeCameraMode = Platform.OS !== "web" && !wide && page === "Live" && Boolean(monitoringMode);
 
   const navigate = useCallback((nextPage) => {
-    if (nextPage !== "Live") setMonitoringRequested(false);
+    setMonitoringRequested(false);
+    setMonitoringMode(null);
     setPage(nextPage);
   }, []);
 
-  const goLiveAndStart = useCallback(() => {
-    setPage("Live");
+  const goLiveAndStart = useCallback(() => navigate("Live"), [navigate]);
+
+  const startSelectedMode = useCallback((mode) => {
+    if (mode !== "driving" && mode !== "study") return;
+    setMonitoringMode(mode);
     setMonitoringRequested(true);
   }, []);
 
   const toggleCamera = useCallback(() => {
     if (page !== "Live") {
-      setPage("Live");
-      setMonitoringRequested(true);
+      navigate("Live");
       return;
     }
-    setMonitoringRequested((current) => !current);
-  }, [page]);
+    if (monitoringMode) {
+      setMonitoringRequested((current) => !current);
+    }
+  }, [page, monitoringMode, navigate]);
 
   const liveProps = {
+    monitoringMode,
     apiUrl,
     alarmId,
     customAlarm,
+    token: auth.token,
+    onHistoryChange: history.refresh,
+    onRest: () => navigate("Rest"),
     cameraMode: nativeCameraMode,
     monitoringRequested,
     onMonitoringRequest: setMonitoringRequested,
@@ -75,15 +112,48 @@ export default function App() {
         seconds={seconds}
         isBreakActive={isBreakActive}
         toggleBreak={toggleBreak}
+        historySummary={history.summary}
+        recentSessions={history.sessions}
+        historyLoading={history.loading}
+        historyError={history.error}
       />
     ) : page === "Live" ? (
-      <Live {...liveProps} />
+      monitoringMode ? (
+        <Live {...liveProps} />
+      ) : (
+        <ModeSelectionScreen
+          onStart={startSelectedMode}
+          onBack={() => navigate("Dashboard")}
+        />
+      )
     ) : page === "History" ? (
-      <History />
+      <History summary={history.summary} sessions={history.sessions} events={history.events} loading={history.loading} error={history.error} />
     ) : page === "Reporting" ? (
       <Reporting />
     ) : page === "Rest" ? (
-      <Rest seconds={seconds} isBreakActive={isBreakActive} toggleBreak={toggleBreak} />
+      <Rest
+        {...breakTimer}
+        startBreak={() => {
+          breakAlarm.prepareSound();
+          breakTimer.startBreak();
+        }}
+        resumeBreak={() => {
+          breakAlarm.prepareSound();
+          breakTimer.resumeBreak();
+        }}
+        extendBreak={() => {
+          if (breakTimer.status !== "running" && breakTimer.status !== "paused") {
+            breakAlarm.prepareSound();
+          }
+          breakTimer.extendBreak();
+        }}
+        completionAlarmError={breakAlarm.error}
+        onReplayCompletionAlarm={breakAlarm.replay}
+        onContinue={() => {
+          breakTimer.stopBreak();
+          navigate("Live");
+        }}
+      />
     ) : (
       <Settings
         apiUrl={apiUrl}
@@ -93,8 +163,30 @@ export default function App() {
         onAlarmChange={changeAlarm}
         customAlarm={customAlarm}
         onCustomAlarm={saveCustomAlarm}
+        breakAlarmSettings={breakAlarmSettings}
+        user={auth.user}
+        onLogout={auth.logout}
       />
     );
+
+  if (!fontsLoaded || auth.loading) return null;
+  if (!auth.user) {
+    return (
+      <SafeAreaView
+        style={[
+          styles.safe,
+          Platform.OS === "android" && { paddingTop: StatusBar.currentHeight || 24 },
+        ]}
+      >
+        <StatusBar barStyle="dark-content" backgroundColor={C.pale} />
+        <AuthScreen
+          apiUrl={apiUrl}
+          onApiUrlChange={changeApiUrl}
+          onAuthenticate={auth.authenticate}
+        />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView
