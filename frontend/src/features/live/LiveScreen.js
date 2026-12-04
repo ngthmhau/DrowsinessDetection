@@ -36,7 +36,6 @@ export default function Live({
   const active = useRef(false);
   const ready = useRef(false);
   const retryAt = useRef(0);
-  const starting = useRef(false);
   const elapsedSecondsRef = useRef(0);
   const sessionIdRef = useRef(null);
   const wasDrowsyRef = useRef(false);
@@ -148,8 +147,9 @@ export default function Live({
       return undefined;
     }
 
-    if (starting.current || running) return undefined;
-    starting.current = true;
+    // Permission changes restart this effect; each run cancels its own async work.
+    // A shared starting lock would block the replacement run.
+    if (running) return undefined;
 
     const start = async () => {
       setError("");
@@ -157,7 +157,6 @@ export default function Live({
       if (!/^https?:\/\/[^/]+/i.test(baseUrl)) {
         setError("Chưa tìm thấy địa chỉ backend. Kiểm tra Settings hoặc kết nối Expo Go qua cùng Wi-Fi.");
         onMonitoringRequest(false);
-        starting.current = false;
         return;
       }
 
@@ -169,7 +168,6 @@ export default function Live({
         if (!cameraPermission?.granted) {
           setError("Cần cấp quyền camera để theo dõi.");
           onMonitoringRequest(false);
-          starting.current = false;
           return;
         }
 
@@ -198,8 +196,6 @@ export default function Live({
           setError(`Không thể khởi động camera: ${cause.message}`);
           onMonitoringRequest(false);
         }
-      } finally {
-        starting.current = false;
       }
     };
 
@@ -448,7 +444,11 @@ export default function Live({
           onPress={() => onMonitoringRequest(!monitoringRequested)}
           style={{ marginTop: 15 }}
         >
-          {monitoringRequested ? "■ Stop Monitoring" : "▣ Start Monitoring"}
+          {running
+            ? "■ Stop Monitoring"
+            : monitoringRequested
+              ? "Đang khởi động… (nhấn để hủy)"
+              : "▣ Start Monitoring"}
         </Button>
       </Card>
       <Card title="SleepAlert Status">

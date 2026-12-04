@@ -4,7 +4,7 @@
 
 `frontend/` is the canonical Expo application. Shared screens and business logic live under `src/features/`; shared UI, theme, and styles live under `src/shared/`. Live Detection selects `CameraPreview.web.js` for browser `getUserMedia` and `CameraPreview.native.js` for Android/iOS. The browser draws a downscaled canvas frame; native currently uses Expo Camera's temporary still capture because Expo Go does not expose a frame processor. Both submit the same multipart `file` to `/predict`. `DetectionOverlay` maps backend pixel coordinates to the preview bounds and mirrors horizontal coordinates for the front camera.
 
-`frontend-vite-legacy/` is retained until camera, alarm, and responsive UI behavior have been checked on real browser and mobile devices. It is not the canonical frontend and should not receive new features.
+The project uses a single Expo frontend for Web, Android, and iOS. The obsolete Vite application has been removed; its source remains available in Git history.
 
 ## Backend
 

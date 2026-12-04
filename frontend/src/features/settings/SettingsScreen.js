@@ -29,7 +29,7 @@ export default function Settings({
 
   return (
     <>
-      <Txt style={styles.heading}>Settings</Txt>
+      <Txt style={[styles.heading, { marginBottom: 20, lineHeight: 36 }]}>Settings</Txt>
       {user && (
         <Card title="Tài khoản SleepAlert" subtitle="Bạn đang đăng nhập bằng tài khoản này.">
           <TouchableOpacity onPress={onLogout} style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12, padding: 12, borderRadius: 13, backgroundColor: "#f3f7fd" }}>

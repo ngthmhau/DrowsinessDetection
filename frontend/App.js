@@ -2,12 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black } from "@expo-google-fonts/inter";
 import {
   Platform,
-  SafeAreaView,
   ScrollView,
   StatusBar,
   View,
   useWindowDimensions,
 } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import styles from "./src/shared/styles";
 import { getLayout } from "./src/shared/platformStyles";
 import {
@@ -32,6 +32,14 @@ import { C } from "./src/shared/theme";
 import { requestLocationPermission } from "./src/features/live/location";
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppContent />
+    </SafeAreaProvider>
+  );
+}
+
+function AppContent() {
   useEffect(() => {
     if (Platform.OS === "web" && window.isSecureContext) {
       requestLocationPermission().catch(() => {});
@@ -173,10 +181,7 @@ export default function App() {
   if (!auth.user) {
     return (
       <SafeAreaView
-        style={[
-          styles.safe,
-          Platform.OS === "android" && { paddingTop: StatusBar.currentHeight || 24 },
-        ]}
+        style={styles.safe}
       >
         <StatusBar barStyle="dark-content" backgroundColor={C.pale} />
         <AuthScreen
@@ -190,10 +195,8 @@ export default function App() {
 
   return (
     <SafeAreaView
-      style={[
-        styles.safe,
-        Platform.OS === "android" && { paddingTop: StatusBar.currentHeight || 24 },
-      ]}
+      style={styles.safe}
+      edges={wide ? ["top", "left", "right", "bottom"] : ["top", "left", "right"]}
     >
       <StatusBar
         barStyle="dark-content"

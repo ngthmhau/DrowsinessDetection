@@ -7,7 +7,6 @@ SleepAlert is a cross-platform drowsiness monitoring project. The frontend is on
 ```text
 backend/                 FastAPI entrypoint, API routes, schemas, config, inference service
 frontend/                Expo app and feature-first React Native Web source
-frontend-vite-legacy/     Preserved Vite implementation pending device-level parity verification
 ml/                      Training, evaluation, dataset tools, and experiments
 data/                    Existing raw and processed training datasets
 models/                  Shared inference/training checkpoints and model assets
