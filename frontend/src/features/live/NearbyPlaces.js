@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -22,6 +23,7 @@ function formatDistance(meters) {
 }
 
 export default function NearbyPlaces({ visible, apiUrl, token }) {
+  const { t } = useLanguage();
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -140,12 +142,12 @@ export default function NearbyPlaces({ visible, apiUrl, token }) {
                 key={place.id}
                 onPress={() => navigate(place)}
                 accessibilityRole="link"
-                accessibilityLabel={`Chỉ đường đến ${place.name}, cách khoảng ${formatDistance(place.distance_meters)} đường chim bay`}
+                accessibilityLabel={t(`Chỉ đường đến ${place.name}, cách khoảng ${formatDistance(place.distance_meters)} đường chim bay`)}
                 style={({ pressed }) => [styles.place, pressed && { opacity: 0.7 }]}
               >
                 <View style={styles.icon}><Icon size={22} color="#418af5" /></View>
                 <View style={styles.label}>
-                  <Txt style={styles.name}>{place.name}</Txt>
+                  <Txt translate={false} style={styles.name}>{place.name}</Txt>
                   <Txt style={styles.description}>
                     {categoryLabels[place.category]} · {formatDistance(place.distance_meters)}
                   </Txt>

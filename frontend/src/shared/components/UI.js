@@ -1,6 +1,8 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import styles from "../styles";
 import { C } from "../theme";
+import { useLanguage } from "../i18n/LanguageProvider";
+import { translateContent } from "../i18n/messages";
 
 const interFamilies = {
   400: "Inter_400Regular",
@@ -19,12 +21,13 @@ function getInterFamily(weight) {
   return interFamilies[supportedWeight];
 }
 
-export function Txt({ children, style, ...props }) {
+export function Txt({ children, style, translate: shouldTranslate = true, ...props }) {
+  const { t } = useLanguage();
   const flattenedStyle = StyleSheet.flatten(style) || {};
   const fontFamily = flattenedStyle.fontFamily || getInterFamily(flattenedStyle.fontWeight);
   return (
     <Text style={[styles.text, { fontFamily }, style]} {...props}>
-      {children}
+      {shouldTranslate ? translateContent(children, t) : children}
     </Text>
   );
 }

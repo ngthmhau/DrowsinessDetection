@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import { LinearGradient } from "expo-linear-gradient";
 import { ChartColumnIncreasing, Info } from "lucide-react-native";
 import { StyleSheet, TouchableOpacity, View, useWindowDimensions } from "react-native";
@@ -6,7 +7,7 @@ import { Txt } from "../../shared/components/UI";
 
 const periodOptions = ["This week", "30 days"];
 
-function makeSeries(records, period) {
+function makeSeries(records, period, locale) {
   const days = period === "This week" ? 7 : 30;
   const counts = new Map(records.map((row) => [row._id, row.count]));
   const today = new Date();
@@ -15,16 +16,17 @@ function makeSeries(records, period) {
     const date = new Date(utcToday - (days - index - 1) * 86400000);
     const key = date.toISOString().slice(0, 10);
     const label = period === "This week"
-      ? date.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })
+      ? date.toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" })
       : String(date.getUTCDate());
     return { label, value: counts.get(key) || 0 };
   });
 }
 
-export default function WeeklyAlertsChart({ period, onPeriodChange, records = [] }) {
+export default function WeeklyAlertsChart({ period, onPeriodChange, records = [], title = "Weekly alert analytics", subtitle = "Recorded drowsiness events · your account", periodLabels = {} }) {
+  const { t, locale } = useLanguage();
   const { width } = useWindowDimensions();
   const compact = width < 680;
-  const series = makeSeries(records, period);
+  const series = makeSeries(records, period, locale);
   const maxValue = Math.max(1, ...series.map((point) => point.value));
 
   return (
@@ -35,8 +37,8 @@ export default function WeeklyAlertsChart({ period, onPeriodChange, records = []
             <ChartColumnIncreasing size={18} color={C.primary} strokeWidth={2.1} />
           </View>
           <View>
-            <Txt style={styles.title}>Weekly alert analytics</Txt>
-            <Txt style={styles.subtitle}>Recorded drowsiness events · your account</Txt>
+            <Txt style={styles.title}>{title}</Txt>
+            <Txt style={styles.subtitle}>{subtitle}</Txt>
           </View>
         </View>
         <View style={[styles.periodSwitch, compact && styles.periodSwitchCompact]}>
@@ -50,7 +52,7 @@ export default function WeeklyAlertsChart({ period, onPeriodChange, records = []
                 onPress={() => onPeriodChange(option)}
                 style={[styles.periodButton, active && styles.periodButtonActive]}
               >
-                <Txt style={[styles.periodText, active && styles.periodTextActive]}>{option}</Txt>
+                <Txt style={[styles.periodText, active && styles.periodTextActive]}>{periodLabels[option] || option}</Txt>
               </TouchableOpacity>
             );
           })}

@@ -5,12 +5,12 @@ const THRESHOLDS = {
 //   head_dropped: 3000,
 };
 
-const MIN_CONFIDENCE = 0.5;
+import { MIN_EYE_CONFIDENCE as MIN_CONFIDENCE, MAX_SAMPLE_GAP_MS } from "./sessionMetrics";
 const MAX_MISSING_MS = 350;
 // Expo samples arrive about every 500 ms, and inference can take longer.
 // A detected eye-closed frame must not reset the timer just because it arrived
 // after the web detector's original 350 ms frame cadence.
-const MAX_SAMPLE_GAP_MS = 2500;
+
 
 export function createDrowsinessDetector() {
   const timers = {};

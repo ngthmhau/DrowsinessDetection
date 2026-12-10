@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -14,6 +15,7 @@ export default function BottomNavigation({
   monitoring = false,
   onToggleCamera,
 }) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const renderTab = ({ page: target, label }) => {
     const selected = page === target;
@@ -22,7 +24,7 @@ export default function BottomNavigation({
       <TouchableOpacity
         key={target}
         accessibilityRole="tab"
-        accessibilityLabel={label}
+        accessibilityLabel={t(label)}
         accessibilityState={{ selected }}
         activeOpacity={0.7}
         onPress={() => onNavigate(target)}
@@ -47,12 +49,12 @@ export default function BottomNavigation({
 
   return (
     <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-      <View accessibilityRole="tablist" accessibilityLabel="Điều hướng chính" style={styles.dock}>
+      <View accessibilityRole="tablist" accessibilityLabel={t("Điều hướng chính")} style={styles.dock}>
         {mobileTabs.slice(0, 2).map(renderTab)}
         <View style={styles.cameraSlot}>
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel={monitoring ? "Dừng giám sát camera" : "Mở giám sát camera"}
+            accessibilityLabel={t(monitoring ? "Dừng giám sát camera" : "Mở giám sát camera")}
             accessibilityState={{ selected: liveSelected }}
             activeOpacity={0.85}
             onPress={toggleCamera}

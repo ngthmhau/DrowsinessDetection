@@ -1,7 +1,9 @@
+import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import { useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   ActivityIndicator,
+  Platform,
   ScrollView,
   StyleSheet,
   TextInput,
@@ -33,6 +35,7 @@ const benefits = [
 ];
 
 export default function AuthScreen({ apiUrl, onApiUrlChange, onAuthenticate }) {
+  const { t } = useLanguage();
   const { width } = useWindowDimensions();
   const wide = width >= 880;
   const [mode, setMode] = useState("login");
@@ -128,14 +131,14 @@ export default function AuthScreen({ apiUrl, onApiUrlChange, onAuthenticate }) {
             <Txt style={styles.formTitle}>{isRegister ? "Tạo tài khoản SleepAlert" : "Chào mừng trở lại!"}</Txt>
             <Txt style={styles.formSubtitle}>{isRegister ? "Tạo tài khoản để lưu và xem dữ liệu của bạn." : "Đăng nhập vào tài khoản SleepAlert của bạn."}</Txt>
 
-            {isRegister && <Field icon={UserRound} placeholder="Họ và tên" value={name} onChangeText={setName} autoCapitalize="words" returnKeyType="next" />}
-            <Field icon={Mail} placeholder="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" returnKeyType="next" />
-            <Field icon={LockKeyhole} placeholder="Mật khẩu" value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoCapitalize="none" returnKeyType={isRegister ? "next" : "go"} onSubmitEditing={!isRegister ? submit : undefined} trailing={(
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onPress={() => setShowPassword((current) => !current)} style={styles.eyeButton}>
+            {isRegister && <Field icon={UserRound} placeholder={t("Họ và tên")} value={name} onChangeText={setName} autoCapitalize="words" returnKeyType="next" />}
+            <Field icon={Mail} placeholder={t("Email")} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" returnKeyType="next" />
+            <Field icon={LockKeyhole} placeholder={t("Mật khẩu")} value={password} onChangeText={setPassword} secureTextEntry={!showPassword} autoCapitalize="none" returnKeyType={isRegister ? "next" : "go"} onSubmitEditing={!isRegister ? submit : undefined} trailing={(
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={t(showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu")} onPress={() => setShowPassword((current) => !current)} style={styles.eyeButton}>
                 {showPassword ? <EyeOff size={18} color="#71819a" /> : <Eye size={18} color="#71819a" />}
               </TouchableOpacity>
             )} />
-            {isRegister && <Field icon={LockKeyhole} placeholder="Nhập lại mật khẩu" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry={!showPassword} autoCapitalize="none" returnKeyType="go" onSubmitEditing={submit} />}
+            {isRegister && <Field icon={LockKeyhole} placeholder={t("Nhập lại mật khẩu")} value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry={!showPassword} autoCapitalize="none" returnKeyType="go" onSubmitEditing={submit} />}
 
             {isRegister ? (
               <TouchableOpacity onPress={() => setAgreed((current) => !current)} style={styles.checkRow}>
@@ -163,10 +166,10 @@ export default function AuthScreen({ apiUrl, onApiUrlChange, onAuthenticate }) {
               <ShieldCheck size={16} color="#26a98c" />
               <Txt style={styles.secureText}>Thông tin tài khoản được lưu an toàn trong SleepAlert.</Txt>
             </View>
-            <View style={styles.apiBlock}>
+            {Platform.OS !== "web" && <View style={styles.apiBlock}>
               <Txt style={styles.apiLabel}>Kết nối Backend</Txt>
-              <TextInput value={apiUrl} onChangeText={onApiUrlChange} placeholder="http://IP-máy-tính:8000" placeholderTextColor="#9aa8bc" autoCapitalize="none" keyboardType="url" style={styles.apiInput} />
-            </View>
+              <TextInput value={apiUrl} onChangeText={onApiUrlChange} placeholder={t("http://IP-máy-tính:8000")} placeholderTextColor="#9aa8bc" autoCapitalize="none" keyboardType="url" style={styles.apiInput} />
+            </View>}
           </View>
         </View>
       </ScrollView>

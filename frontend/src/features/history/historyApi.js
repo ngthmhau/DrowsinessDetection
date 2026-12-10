@@ -33,9 +33,11 @@ const request = async (baseUrl, token, path, method = "GET", payload) => {
 
 export function createHistoryApi(baseUrl, token) {
   return {
-    startSession: () => request(baseUrl, token, "/history/sessions", "POST", {}),
-    stopSession: (sessionId) => request(baseUrl, token, `/history/sessions/${sessionId}/stop`, "POST", {}),
+    startSession: (monitoringMode) => request(baseUrl, token, "/history/sessions", "POST", { monitoring_mode: monitoringMode, metrics_version: 1 }),
+    stopSession: (sessionId, payload = {}) => request(baseUrl, token, `/history/sessions/${sessionId}/stop`, "POST", payload),
+    saveProgress: (sessionId, payload) => request(baseUrl, token, `/history/sessions/${sessionId}/progress`, "POST", payload),
     recordEvent: (sessionId, payload) => request(baseUrl, token, `/history/sessions/${sessionId}/events`, "POST", payload),
+    loadSessionPage: (page, pageSize) => request(baseUrl, token, `/history/sessions/page?page=${page}&page_size=${pageSize}`),
     load: async () => {
       const [summary, sessions, events] = await Promise.all([
         request(baseUrl, token, "/history/summary"),

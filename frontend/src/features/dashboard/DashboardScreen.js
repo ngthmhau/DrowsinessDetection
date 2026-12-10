@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import { useMemo, useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { ActivityIndicator, TouchableOpacity, View, StyleSheet } from "react-native";
@@ -23,6 +24,7 @@ export default function Dashboard({
   historyLoading = false,
   historyError = "",
 }) {
+  const { t, locale } = useLanguage();
   const { wide } = layout;
   const [period, setPeriod] = useState("This week");
   const breakTime = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -34,10 +36,10 @@ export default function Dashboard({
   const maxHourCount = Math.max(1, ...hours.map((item) => item.count));
   const peak = hours.reduce((best, item) => item.count > best.count ? item : best, { hour: 0, count: 0 });
   const stats = [
-    { label: "Total monitoring time", value: formatDuration(summary.total_monitoring_seconds), note: "Saved sessions", icon: Clock3, tint: "#eaf2ff", iconColor: "#4a86ef" },
+    { label: "Total monitoring time", value: formatDuration(summary.total_monitoring_seconds, locale), note: "Saved sessions", icon: Clock3, tint: "#eaf2ff", iconColor: "#4a86ef" },
     { label: "Drowsiness alerts", value: String(summary.total_alerts || 0), note: "Saved events", icon: Bell, tint: "#e5f8f2", iconColor: "#2cbfae" },
     { label: "Monitoring sessions", value: String(summary.total_sessions || 0), note: "Your account", icon: MonitorPlay, tint: "#fff3e4", iconColor: "#f2a33b" },
-    { label: "Avg. session duration", value: formatDuration(summary.average_session_seconds), note: "Saved sessions", icon: Timer, tint: "#f0edff", iconColor: "#8a72df" },
+    { label: "Avg. session duration", value: formatDuration(summary.average_session_seconds, locale), note: "Saved sessions", icon: Timer, tint: "#f0edff", iconColor: "#8a72df" },
   ];
 
   return (

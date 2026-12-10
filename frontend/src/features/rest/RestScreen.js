@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -29,6 +30,7 @@ export default function RestScreen({
   selectDuration, startBreak, pauseBreak, resumeBreak, extendBreak, onContinue,
   completionAlarmError, onReplayCompletionAlarm,
 }) {
+  const { t } = useLanguage();
   const { width } = useWindowDimensions();
   const wide = width >= 1150;
   const compact = width < 500;
@@ -112,7 +114,7 @@ export default function RestScreen({
         </View>
         <View style={[styles.controls, wide && styles.controlsWide]}>
           <Txt style={styles.controlsTitle}>Chọn thời gian nghỉ</Txt>
-          <View accessibilityRole="radiogroup" accessibilityLabel="Thời gian nghỉ" style={styles.durations}>
+          <View accessibilityRole="radiogroup" accessibilityLabel={t("Thời gian nghỉ")} style={styles.durations}>
             {[5, 10, 15, 20].map((minutes) => (
               <Pressable
                 key={minutes}
@@ -170,7 +172,7 @@ export default function RestScreen({
               onPress={() => { setAudioError(""); setRelaxing((value) => !value); }}
               accessibilityRole="button"
               accessibilityState={{ selected: relaxing }}
-              accessibilityLabel={relaxing ? "Tắt âm thanh thư giãn" : "Bật âm thanh thư giãn"}
+              accessibilityLabel={t(relaxing ? "Tắt âm thanh thư giãn" : "Bật âm thanh thư giãn")}
               style={[styles.activity, twoActivities && styles.halfActivity, relaxing && styles.playing]}
             >
               <View style={[styles.activityIcon, { backgroundColor: "#fff0e0" }]}><Music2 size={30} color="#f6a035" /></View>
@@ -207,7 +209,7 @@ export default function RestScreen({
       <Modal visible={Boolean(activity)} transparent animationType="fade" onRequestClose={() => setActivity(null)}>
         <View style={styles.backdrop}>
           <View style={styles.detailCard}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Đóng hướng dẫn" onPress={() => setActivity(null)} style={styles.close}><X size={22} color="#71819a" /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={t("Đóng hướng dẫn")} onPress={() => setActivity(null)} style={styles.close}><X size={22} color="#71819a" /></Pressable>
             <Txt style={styles.cardTitle}>{activity?.title}</Txt>
             <Txt style={styles.instructions}>{activity?.instructions}</Txt>
             <Pressable accessibilityRole="button" onPress={() => setActivity(null)} style={styles.extend}>

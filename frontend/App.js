@@ -19,6 +19,7 @@ import AuthScreen from "./src/features/auth/AuthScreen";
 import { useAuth } from "./src/features/auth/useAuth";
 import History from "./src/features/history/HistoryScreen";
 import { useHistory } from "./src/features/history/useHistory";
+import { useMonitoringSession } from "./src/features/history/useMonitoringSession";
 import Live from "./src/features/live/LiveScreen";
 import ModeSelectionScreen from "./src/features/live/ModeSelectionScreen";
 import Reporting from "./src/features/reporting/ReportingScreen";
@@ -29,13 +30,16 @@ import { useBreakTimer } from "./src/features/rest/useBreakTimer";
 import { useBreakCompletionAlarm } from "./src/features/rest/useBreakCompletionAlarm";
 import { useBackendUrl } from "./src/features/settings/useBackendUrl";
 import { C } from "./src/shared/theme";
+import { LanguageProvider } from "./src/shared/i18n/LanguageProvider";
 import { requestLocationPermission } from "./src/features/live/location";
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <AppContent />
-    </SafeAreaProvider>
+    <LanguageProvider>
+      <SafeAreaProvider>
+        <AppContent />
+      </SafeAreaProvider>
+    </LanguageProvider>
   );
 }
 
@@ -56,6 +60,22 @@ function AppContent() {
   const { apiUrl, changeApiUrl, suggestedUrl, ready: backendUrlReady } = useBackendUrl();
   const auth = useAuth(apiUrl, backendUrlReady);
   const history = useHistory(apiUrl, auth.token);
+  const [sessionRunning, setSessionRunning] = useState(false);
+  const [sessionPaused, setSessionPaused] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const sessionHistory = useMonitoringSession({
+    running: sessionRunning, paused: sessionPaused, monitoringMode, apiUrl,
+    token: auth.token, onHistoryChange: history.refresh, onError: setHistoryError,
+    onInterrupt: () => {
+      setSessionRunning(false);
+      setSessionPaused(false);
+      setMonitoringRequested(false);
+    },
+  });
+  const onRunningChange = useCallback((running) => {
+    setSessionRunning(running);
+    if (running) setSessionPaused(false);
+  }, []);
   const { alarmId, customAlarm, changeAlarm, saveCustomAlarm } =
     useAlarmSettings();
   const breakAlarmSettings = useAlarmSettings("break");
@@ -73,6 +93,8 @@ function AppContent() {
   const nativeCameraMode = Platform.OS !== "web" && !wide && page === "Live" && Boolean(monitoringMode);
 
   const navigate = useCallback((nextPage) => {
+    setSessionPaused(false);
+    setSessionRunning(false);
     setMonitoringRequested(false);
     setMonitoringMode(null);
     setPage(nextPage);
@@ -103,7 +125,14 @@ function AppContent() {
     customAlarm,
     token: auth.token,
     onHistoryChange: history.refresh,
-    onRest: () => navigate("Rest"),
+    sessionHistory, historyError, onRunningChange,
+    onRest: () => {
+      sessionHistory.pause();
+      setSessionPaused(sessionRunning);
+      setSessionRunning(false);
+      setMonitoringRequested(false);
+      setPage("Rest");
+    },
     cameraMode: nativeCameraMode,
     monitoringRequested,
     onMonitoringRequest: setMonitoringRequested,
@@ -135,9 +164,10 @@ function AppContent() {
         />
       )
     ) : page === "History" ? (
-      <History summary={history.summary} sessions={history.sessions} events={history.events} loading={history.loading} error={history.error} />
+      <History summary={history.summary} apiUrl={apiUrl} token={auth.token} loading={history.loading} error={history.error} />
     ) : page === "Reporting" ? (
-      <Reporting />
+      <Reporting summary={history.summary} loading={history.loading} error={history.error}
+        onRefresh={history.refresh} onStart={goLiveAndStart} />
     ) : page === "Rest" ? (
       <Rest
         {...breakTimer}
@@ -159,7 +189,12 @@ function AppContent() {
         onReplayCompletionAlarm={breakAlarm.replay}
         onContinue={() => {
           breakTimer.stopBreak();
-          navigate("Live");
+          if (sessionPaused && monitoringMode) {
+            setPage("Live");
+            setMonitoringRequested(true);
+          } else {
+            navigate("Live");
+          }
         }}
       />
     ) : (

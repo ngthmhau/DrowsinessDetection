@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import {
   Dimensions,
   Platform,
@@ -44,6 +45,7 @@ export default function CameraMonitoringView({
   setPreviewSize,
   elapsedSeconds,
 }) {
+  const { t } = useLanguage();
   const statusColor =
     result.isDrowsy || connection === "reconnecting" || connection === "camera-error"
       ? C.red
@@ -66,7 +68,7 @@ export default function CameraMonitoringView({
       <View style={styles.header}>
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel="Thoát khỏi camera"
+          accessibilityLabel={t("Thoát khỏi camera")}
           onPress={onExit}
           style={styles.backButton}
         >
@@ -114,7 +116,7 @@ export default function CameraMonitoringView({
         </View>
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel={running ? "Dừng giám sát" : "Tiếp tục giám sát"}
+          accessibilityLabel={t(running ? "Dừng giám sát" : "Tiếp tục giám sát")}
           accessibilityState={{ checked: running }}
           onPress={onToggleMonitoring}
           style={styles.controlArea}

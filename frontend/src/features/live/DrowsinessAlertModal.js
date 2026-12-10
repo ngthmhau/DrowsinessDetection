@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import { LinearGradient } from "expo-linear-gradient";
 import { BellOff, X } from "lucide-react-native";
 import {
@@ -19,6 +20,7 @@ export default function DrowsinessAlertModal({
   onRest,
   onMute,
 }) {
+  const { t } = useLanguage();
   return (
     <Modal
       visible={visible}
@@ -31,12 +33,12 @@ export default function DrowsinessAlertModal({
         <View
           style={styles.card}
           accessibilityViewIsModal
-          accessibilityLabel="Cảnh báo buồn ngủ"
+          accessibilityLabel={t("Cảnh báo buồn ngủ")}
         >
           <Pressable
             onPress={onDismiss}
             accessibilityRole="button"
-            accessibilityLabel="Đóng cảnh báo"
+            accessibilityLabel={t("Đóng cảnh báo")}
             hitSlop={12}
             style={styles.close}
           >
@@ -83,7 +85,7 @@ export default function DrowsinessAlertModal({
             <Pressable
               onPress={onMute}
               accessibilityRole="button"
-              accessibilityLabel="Tắt âm thanh cho lần cảnh báo này"
+              accessibilityLabel={t("Tắt âm thanh cho lần cảnh báo này")}
               style={styles.muteButton}
             >
               <BellOff size={19} color="#7e8695" />

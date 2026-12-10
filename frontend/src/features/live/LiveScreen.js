@@ -1,5 +1,6 @@
+import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { useCameraPermissions } from "expo-camera";
 import { useAudioPlayer, setAudioModeAsync } from "expo-audio";
 import { createDrowsinessDetector } from "./drowsinessDetector";
@@ -8,7 +9,6 @@ import DetectionOverlay from "./DetectionOverlay";
 import CameraMonitoringView from "./CameraMonitoringView";
 import DrowsinessAlertModal from "./DrowsinessAlertModal";
 import { createLiveApi } from "./api";
-import { createHistoryApi } from "../history/historyApi";
 import { C } from "../../shared/theme";
 import styles from "../../shared/styles";
 import { Button, Card, Txt } from "../../shared/components/UI";
@@ -29,7 +29,11 @@ export default function Live({
   onExitCamera = noop,
   onToggleMonitoring,
   onRest = noop,
+  sessionHistory,
+  historyError = "",
+  onRunningChange = noop,
 }) {
+  const { t } = useLanguage();
   const camera = useRef(null);
   const detector = useRef(createDrowsinessDetector());
   const busy = useRef(false);
@@ -37,10 +41,6 @@ export default function Live({
   const ready = useRef(false);
   const retryAt = useRef(0);
   const elapsedSecondsRef = useRef(0);
-  const sessionIdRef = useRef(null);
-  const wasDrowsyRef = useRef(false);
-  const pendingAlertsRef = useRef([]);
-  const finishSessionRef = useRef(noop);
   const [permission, requestPermission] = useCameraPermissions();
   const [running, setRunning] = useState(false);
   const [connection, setConnection] = useState("idle");
@@ -50,7 +50,6 @@ export default function Live({
   const [previewSize, setPreviewSize] = useState({ width: 0, height: 0 });
   const [error, setError] = useState("");
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [historyError, setHistoryError] = useState("");
   const [alertVisible, setAlertVisible] = useState(false);
   const [alertMuted, setAlertMuted] = useState(false);
   const alertEpisode = useRef(false);
@@ -60,34 +59,19 @@ export default function Live({
       : getAlarmSource(alarmId),
   );
 
-  const saveDrowsinessEvent = useCallback((sessionId, payload) => {
-    createHistoryApi(apiUrl, token)
-      .recordEvent(sessionId, payload)
-      .then(() => onHistoryChange())
-      .catch((cause) => setHistoryError(`Không lưu được sự kiện buồn ngủ: ${cause.message}`));
-  }, [apiUrl, token, onHistoryChange]);
-
-  const finishSession = useCallback(async () => {
-    const sessionId = sessionIdRef.current;
-    if (!sessionId || !token) return;
-    sessionIdRef.current = null;
-    try {
-      await createHistoryApi(apiUrl, token).stopSession(sessionId);
-      setHistoryError("");
-      onHistoryChange();
-    } catch (cause) {
-      setHistoryError(`Phiên đã dừng nhưng chưa lưu được thời điểm kết thúc: ${cause.message}`);
-    }
-  }, [apiUrl, token, onHistoryChange]);
-  finishSessionRef.current = finishSession;
+  useEffect(() => {
+    onRunningChange(running);
+    return () => onRunningChange(false);
+  }, [running, onRunningChange]);
 
   useEffect(() => {
     if (!running) return undefined;
-    const timer = setInterval(() => {
-      elapsedSecondsRef.current += 1;
-      const elapsed = elapsedSecondsRef.current;
-      setElapsedSeconds(elapsed);
-    }, 1000);
+    const readElapsed = () => {
+      elapsedSecondsRef.current = Math.floor(sessionHistory.monitoringSeconds());
+      setElapsedSeconds(elapsedSecondsRef.current);
+    };
+    readElapsed();
+    const timer = setInterval(readElapsed, 1000);
     return () => clearInterval(timer);
   }, [running]);
   useEffect(() => {
@@ -130,7 +114,7 @@ export default function Live({
     let cancelled = false;
 
     if (!monitoringRequested) {
-      void finishSession();
+
       active.current = false;
       ready.current = false;
       retryAt.current = 0;
@@ -141,8 +125,8 @@ export default function Live({
       setDetections([]);
       setSourceSize(null);
       detector.current.reset();
-      wasDrowsyRef.current = false;
-      pendingAlertsRef.current = [];
+
+
       player.pause();
       return undefined;
     }
@@ -188,7 +172,7 @@ export default function Live({
         if (!cancelled) {
           elapsedSecondsRef.current = 0;
           setElapsedSeconds(0);
-          pendingAlertsRef.current = [];
+
           setRunning(true);
         }
       } catch (cause) {
@@ -213,36 +197,7 @@ export default function Live({
     player,
     token,
     onHistoryChange,
-    finishSession,
-    saveDrowsinessEvent,
   ]);
-
-  useEffect(() => {
-    if (!running || !token || sessionIdRef.current) return undefined;
-    let cancelled = false;
-    const historyApi = createHistoryApi(apiUrl, token);
-    historyApi.startSession()
-      .then(async (session) => {
-        if (cancelled) {
-          await historyApi.stopSession(session.id);
-          return;
-        }
-        sessionIdRef.current = session.id;
-        setHistoryError("");
-        onHistoryChange();
-        const queuedAlerts = pendingAlertsRef.current.splice(0);
-        queuedAlerts.forEach((payload) => saveDrowsinessEvent(session.id, payload));
-      })
-      .catch((cause) => {
-        if (!cancelled) {
-          pendingAlertsRef.current = [];
-          setHistoryError(`Camera vẫn chạy, nhưng lịch sử chưa lưu được: ${cause.message}`);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [running, apiUrl, token, onHistoryChange, saveDrowsinessEvent]);
 
   useEffect(() => {
     active.current = running;
@@ -274,8 +229,10 @@ export default function Live({
       busy.current = true;
       let picture;
       let phase = "camera";
+      let capturedAt;
       try {
         picture = await camera.current.captureFrame();
+        capturedAt = performance.now();
         if (!picture || !active.current) {
           picture?.cleanup?.();
           return;
@@ -286,20 +243,9 @@ export default function Live({
         if (!active.current) return;
         const items = data.detections || [];
         setDetections(items);
-        const nextResult = detector.current.update(items);
+        const nextResult = detector.current.update(items, capturedAt);
         setResult(nextResult);
-        if (nextResult.isDrowsy && !wasDrowsyRef.current && token) {
-          const confidence = Math.max(
-            0,
-            ...items
-              .filter((item) => (item.class === "close_eye" || item.class === "eye_closed") && item.confidence >= 0.5)
-              .map((item) => item.confidence),
-          );
-          const payload = { event_type: "eye_closed", confidence };
-          if (sessionIdRef.current) saveDrowsinessEvent(sessionIdRef.current, payload);
-          else pendingAlertsRef.current.push(payload);
-        }
-        wasDrowsyRef.current = nextResult.isDrowsy;
+        sessionHistory.sample(items, capturedAt);
         setConnection("connected");
         setError("");
       } catch (cause) {
@@ -311,6 +257,7 @@ export default function Live({
               `Mất kết nối /predict: ${cause.message}. Điện thoại cần dùng IP LAN của máy tính (không dùng localhost/127.0.0.1), cùng Wi-Fi; Backend chạy với --host 0.0.0.0. Đang thử lại sau 5 giây.`,
             );
           } else {
+            sessionHistory.interrupt();
             setConnection("camera-error");
             setError(`Không lấy được khung hình camera: ${cause.message}`);
             setRunning(false);
@@ -318,7 +265,8 @@ export default function Live({
             onMonitoringRequest(false);
           }
           detector.current.reset();
-          wasDrowsyRef.current = false;
+          sessionHistory.gap();
+
           setResult({ isDrowsy: false, warnings: [] });
           setDetections([]);
           player.pause();
@@ -334,19 +282,20 @@ export default function Live({
       active.current = false;
       clearInterval(id);
     };
-  }, [running, apiUrl, onMonitoringRequest, player, token, onHistoryChange, saveDrowsinessEvent]);
+  }, [running, apiUrl, onMonitoringRequest, player, token, onHistoryChange]);
 
   useEffect(
     () => () => {
       active.current = false;
       ready.current = false;
       detector.current.reset();
-      void finishSessionRef.current();
+
     },
     [],
   );
 
   const handleCameraError = (cause) => {
+    sessionHistory.interrupt();
     setConnection("camera-error");
     setError(`Không mở được camera: ${cause.message}`);
     setRunning(false);
@@ -411,7 +360,7 @@ export default function Live({
         Camera lấy khung hình tạm khoảng mỗi giây để gửi YOLO nhận diện, không
         lưu vào thư viện ảnh. Hãy giữ trang này ở phía trước khi theo dõi.
       </Txt>
-      <Card title="Camera & YOLOv8" subtitle={`API: ${apiUrl}`}>
+      <Card title="Camera & YOLOv8" subtitle={Platform.OS === "web" ? undefined : `API: ${apiUrl}`}>
         <View style={styles.cameraBox}>
           {running ? (
             <View
@@ -477,7 +426,7 @@ export default function Live({
         <Txt style={styles.muted}>
           {detections.length
             ? detections
-                .map((item) => `${item.class} ${Math.round(item.confidence * 100)}%`)
+                .map((item) => `${t(item.class)} ${Math.round(item.confidence * 100)}%`)
                 .join(" · ")
             : "Chưa có kết quả."}
         </Txt>

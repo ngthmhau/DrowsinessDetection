@@ -1,3 +1,4 @@
+import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import { useState } from "react";
 import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -61,6 +62,7 @@ function ModeIllustration({ mode }) {
 }
 
 export default function ModeSelectionScreen({ onStart, onBack }) {
+  const { t } = useLanguage();
   const [selectedMode, setSelectedMode] = useState(null);
   const { width } = useWindowDimensions();
   const horizontal = width >= 1050;
@@ -71,7 +73,7 @@ export default function ModeSelectionScreen({ onStart, onBack }) {
       <View style={styles.top}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Quay về trang chủ"
+          accessibilityLabel={t("Quay về trang chủ")}
           onPress={onBack}
           style={styles.back}
         >
@@ -90,7 +92,7 @@ export default function ModeSelectionScreen({ onStart, onBack }) {
 
       <View
         accessibilityRole="radiogroup"
-        accessibilityLabel="Chế độ giám sát"
+        accessibilityLabel={t("Chế độ giám sát")}
         style={[styles.options, horizontal && styles.optionsHorizontal]}
       >
         {modes.map((mode) => {
@@ -101,7 +103,7 @@ export default function ModeSelectionScreen({ onStart, onBack }) {
               key={mode.id}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
-              accessibilityLabel={mode.title}
+              accessibilityLabel={t(mode.title)}
               onPress={() => setSelectedMode(mode.id)}
               style={[
                 styles.option,

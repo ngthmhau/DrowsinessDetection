@@ -36,6 +36,12 @@ async def initialize_database(application):
             name="events_by_user_and_session",
         )
 
+        await events.create_index(
+            [("user_id", 1), ("session_id", 1), ("client_event_id", 1)],
+            name="unique_measured_episode", unique=True,
+            partialFilterExpression={"client_event_id": {"$type": "string"}},
+        )
+
         application.state.auth_service = AuthService(
             users, SLEEPALERT_JWT_SECRET, SLEEPALERT_TOKEN_EXPIRES_MINUTES
         )

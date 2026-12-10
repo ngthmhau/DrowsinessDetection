@@ -1,0 +1,347 @@
+// Source-text aliases keep both existing Vietnamese and English screens on one catalog.
+// Interpolation values (names, URLs, filenames, numbers) are preserved.
+export const messages = [
+  ["Số mục mỗi trang","Items per page"],
+  ["mục mỗi trang","items per page"],
+  ["phiên","sessions"],
+  ["Trang trước","Previous page"],
+  ["Trang sau","Next page"],
+  ["Trước","Previous"],
+  ["Sau","Next"],
+  ["Trang","Page"],
+  ["Thử lại","Retry"],
+  ["Lịch sử giám sát hoạt động của bạn","Your monitoring activity history"],
+  ["Thu gọn","Collapse"],
+  ["Xem chi tiết","View details"],
+  ["THÔNG TIN PHIÊN","SESSION INFORMATION"],
+  ["THỐNG KÊ GIÁM SÁT","MONITORING STATISTICS"],
+  ["Có dấu hiệu buồn ngủ","Signs of drowsiness"],
+  ["Báo cáo","Reports"],
+  ["Tổng hợp các phiên và cảnh báo đã lưu của tài khoản bạn.","Summary of your saved monitoring sessions and alerts."],
+  ["Làm mới","Refresh"],
+  ["Đang tải báo cáo","Loading report"],
+  ["Không tải được báo cáo","Could not load report"],
+  ["Bấm Làm mới để thử lại. Dữ liệu đang hiển thị có thể chưa cập nhật.","Press Refresh to retry. Displayed data may be out of date."],
+  ["Chưa có dữ liệu báo cáo","No report data yet"],
+  ["Hoàn thành một phiên giám sát để xem thống kê tại đây.","Complete a monitoring session to see statistics here."],
+  ["Tổng quan từ trước đến nay","All-time overview"],
+  ["Tổng số phiên","Total sessions"],
+  ["Gồm phiên đang mở","Includes open sessions"],
+  ["Phiên đã kết thúc","Ended sessions"],
+  ["Số đợt cảnh báo","Alert episodes"],
+  ["Sự kiện đã lưu","Saved events"],
+  ["Thời lượng trung bình","Average duration"],
+  ["Cảnh báo theo ngày","Alerts by day"],
+  ["Số đợt đã lưu trong khoảng thời gian được chọn · UTC","Saved episodes in the selected period · UTC"],
+  ["7 ngày gần đây","Last 7 days"],
+  ["30 ngày gần đây","Last 30 days"],
+  ["So sánh 7 ngày gần đây","Last 7 days comparison"],
+  ["So với 7 ngày liền trước · UTC","Compared with the preceding 7 days · UTC"],
+  ["7 ngày trước đó","Previous 7 days"],
+  ["Chênh lệch số đợt","Change in episodes"],
+  ["Số đợt cảnh báo phụ thuộc thời gian giám sát; giảm số đợt chưa đủ để kết luận ít buồn ngủ hơn.","Alert counts depend on monitoring time; fewer alerts alone do not establish less drowsiness."],
+  ["Phân bố cảnh báo theo giờ","Alerts by hour"],
+  ["Tất cả sự kiện đã lưu · UTC","All saved events · UTC"],
+  ["Giờ có nhiều cảnh báo nhất","Hours with the most alerts"],
+  ["Chưa ghi nhận cảnh báo; biểu đồ sẽ xuất hiện khi có sự kiện.","No alerts recorded; the chart will appear when events are saved."],
+  ["UTC+7: cộng 7 giờ vào giờ trên biểu đồ.","UTC+7: add 7 hours to the chart times."],
+  ["Đang nghỉ ngơi", "Resting"],
+  ["Không lưu được thống kê phiên: {0}","Could not save session measurements: {0}",[0]],
+  ["Chưa ghi nhận chế độ","Mode not recorded"],
+  ["Bắt đầu","Started"],
+  ["Kết thúc","Ended"],
+  ["đợt","episodes"],
+  ["Đợt dài nhất","Longest episode"],
+  ["Không đủ dữ liệu","Insufficient data"],
+  ["Thời gian có dấu hiệu buồn ngủ","Time with signs of drowsiness"],
+  ["Tổng thời gian dấu hiệu","Total time with signs"],
+  ["Phiên cũ chưa có dữ liệu thời lượng dấu hiệu buồn ngủ.","Drowsiness durations were not recorded for this older session."],
+  ["Số liệu được lưu đến lần đồng bộ gần nhất.","Measurements are saved up to the last successful sync."],
+  ["Ước tính từ khung hình; không phải thời gian ngủ được xác nhận.","Estimated from sampled frames; not confirmed sleep duration."],
+  ["Chỉ tổng hợp các phiên có dữ liệu đo thời lượng.","Only sessions with measured durations are included."],
+  ["Chưa có dữ liệu đo thời lượng. Hãy tạo phiên giám sát mới.","No duration measurements yet. Start a new monitoring session."],
+  ["Thời lượng","Duration"],
+  ["Đợt chưa xác nhận kết thúc","Episode end has not been confirmed"],
+  ["Ngôn ngữ", "Language"],
+  ["Chọn ngôn ngữ hiển thị. Lựa chọn được lưu trên thiết bị này.", "Choose the display language. Your choice is saved on this device."],
+  ["Không lưu được ngôn ngữ. Vui lòng thử lại.", "Could not save the language. Please try again."],
+  ["Tổng quan", "Dashboard"], ["Giám sát trực tiếp", "Live Monitoring"],
+  ["Lịch sử", "History"], ["Báo cáo", "Reporting"], ["Cài đặt", "Settings"],
+  ["Trang chủ", "Home"], ["Thống kê", "Statistics"], ["Nghỉ ngơi", "Rest"],
+  ["Giám sát", "Monitoring"], ["Đang bật", "On"],
+  ["Điều hướng chính", "Main navigation"], ["Dừng giám sát camera", "Stop camera monitoring"],
+  ["Mở giám sát camera", "Open camera monitoring"],
+  ["Phát hiện buồn ngủ", "Drowsiness Detection"],
+  ["Phát hiện buồn ngủ", "Drowsiness detection"],
+  ["Giám sát buồn ngủ theo thời gian thực", "Real-time drowsiness monitoring"],
+  ["Cảnh báo khi phát hiện dấu hiệu", "Alerts when drowsiness is detected"],
+  ["Theo dõi lịch sử và thống kê", "Track your history and statistics"],
+  ["Mật khẩu nhập lại chưa khớp.", "Passwords do not match."],
+  ["Vui lòng đồng ý với điều khoản để tạo tài khoản.", "Please accept the terms to create an account."],
+  ["Không thể xác thực tài khoản.", "Could not authenticate your account."],
+  ["Phát hiện và cảnh báo buồn ngủ thông minh", "Smart drowsiness detection and alerts"],
+  ["Hỗ trợ duy trì sự tỉnh táo khi học tập, làm việc, đọc sách và trong các hoạt động hằng ngày.", "Stay alert while studying, working, reading, and going about your day."],
+  ["Đăng nhập", "Sign in"], ["Đăng ký", "Sign up"],
+  ["Tạo tài khoản SleepAlert", "Create a SleepAlert account"], ["Chào mừng trở lại!", "Welcome back!"],
+  ["Tạo tài khoản để lưu và xem dữ liệu của bạn.", "Create an account to save and view your data."],
+  ["Đăng nhập vào tài khoản SleepAlert của bạn.", "Sign in to your SleepAlert account."],
+  ["Họ và tên", "Full name"], ["Mật khẩu", "Password"],
+  ["Ẩn mật khẩu", "Hide password"], ["Hiện mật khẩu", "Show password"],
+  ["Nhập lại mật khẩu", "Confirm password"],
+  ["Tôi đồng ý với điều khoản sử dụng và chính sách bảo mật của SleepAlert.", "I agree to SleepAlert's terms of use and privacy policy."],
+  ["Ghi nhớ đăng nhập", "Remember me"],
+  ["Chức năng khôi phục mật khẩu qua email chưa được cấu hình.", "Password recovery by email is not configured yet."],
+  ["Quên mật khẩu?", "Forgot password?"], ["Tạo tài khoản", "Create account"],
+  ["Thông tin tài khoản được lưu an toàn trong SleepAlert.", "Your account information is stored securely in SleepAlert."],
+  ["Kết nối Backend", "Backend connection"],
+  ["Tỉnh táo trên mọi hành trình.", "Stay alert. Arrive safe."],
+  ["Bắt đầu giám sát để phát hiện dấu hiệu buồn ngủ theo thời gian thực.", "Start monitoring to detect signs of drowsiness in real time."],
+  ["Bắt đầu giám sát", "Start monitoring"],
+  ["Cảnh báo nhắm mắt · ≥ 2 giây", "Eye closure alert · ≥ 2 seconds"],
+  ["Tuần này", "This week"], ["30 ngày", "30 days"],
+  ["Tổng thời gian giám sát", "Total monitoring time"], ["Phiên đã lưu", "Saved sessions"],
+  ["Cảnh báo buồn ngủ", "Drowsiness alerts"], ["Sự kiện đã lưu", "Saved events"],
+  ["Số phiên giám sát", "Monitoring sessions"], ["Tài khoản của bạn", "Your account"],
+  ["Thời lượng phiên trung bình", "Avg. session duration"],
+  ["SLEEPALERT / TỔNG QUAN", "SLEEPALERT / OVERVIEW"],
+  ["Các phiên giám sát và cảnh báo buồn ngủ của bạn", "Your real monitoring sessions and drowsiness events"],
+  ["Không tải được lịch sử từ Backend:", "Could not load monitoring history:"],
+  ["Đang tải lịch sử đã lưu…", "Loading saved history…"],
+  ["Cảnh báo theo giờ", "Alert activity by hour"],
+  ["Sự kiện buồn ngủ đã lưu · UTC", "Saved drowsiness events · UTC"],
+  ["Khung giờ nhiều cảnh báo nhất", "Highest activity"],
+  ["Chưa có cảnh báo", "No alerts recorded yet"], ["sự kiện", "events"],
+  ["Các phiên giám sát gần đây", "Recent monitoring sessions"],
+  ["Đã lưu trong tài khoản của bạn", "Saved from your account"],
+  ["Xem toàn bộ lịch sử", "View all history"],
+  ["Nhắc nghỉ ngơi", "Smart break reminder"],
+  ["Nghỉ một chút giúp giảm mỏi mắt.", "A short pause can help reduce eye strain."],
+  ["Đang trong giờ nghỉ", "Break in progress"], ["Nghỉ ngơi năm phút", "Take a five-minute break"],
+  ["Thời gian còn lại · {0}", "Time remaining · {0}"],
+  ["Cho mắt nghỉ và lấy lại sự tập trung.", "Rest your eyes and reset your focus."],
+  ["Hủy nghỉ · {0}", "Cancel break · {0}"], ["Bắt đầu nghỉ ngắn", "Start a microbreak"],
+  ["Chưa có phiên giám sát nào được lưu.", "No monitoring sessions have been saved yet."],
+  ["Đang giám sát", "Monitoring in progress"], ["Bị gián đoạn", "Interrupted"], ["Đã hoàn tất", "Completed"],
+  ["Phiên giám sát · {0}", "Monitoring session · {0}"], ["cảnh báo", "alerts"],
+  ["Phân tích cảnh báo theo tuần", "Weekly alert analytics"],
+  ["Sự kiện buồn ngủ đã ghi nhận · tài khoản của bạn", "Recorded drowsiness events · your account"],
+  ["Số liệu từ các sự kiện phát hiện đã lưu (UTC).", "Counts come from saved detection events (UTC)."],
+  ["Chưa ghi nhận sự kiện phát hiện nào.", "No detection events have been recorded yet."],
+  ["Thời gian giám sát", "Monitoring time"], ["Số phiên", "Sessions"],
+  ["Thời lượng trung bình", "Avg. duration"], ["Đã lưu", "Saved"],
+  ["Lịch sử giám sát", "Monitoring history"],
+  ["Các phiên và sự kiện được lưu cho tài khoản của bạn.", "Sessions and events saved for your account."],
+  ["Các phiên gần đây", "Recent sessions"],
+  ["Thời lượng và số cảnh báo trong từng phiên.", "Duration and alert count for each session."],
+  ["Sự kiện phát hiện gần đây", "Recent detection events"],
+  ["Mỗi lần ghi nhận là một đợt mắt nhắm liên tục đạt ngưỡng 2 giây.", "Each event represents continuous eye closure lasting at least 2 seconds."],
+  ["Mắt nhắm kéo dài", "Prolonged eye closure"], ["% độ tin cậy", "% conf."],
+  ["Chưa ghi nhận sự kiện buồn ngủ nào.", "No drowsiness events have been recorded yet."],
+  ["Không tải được lịch sử.", "Could not load history."],
+  ["Đang kết nối", "Connecting"], ["Mất kết nối", "Disconnected"], ["Lỗi camera", "Camera error"],
+  ["Đã tắt", "Off"], ["Thoát khỏi camera", "Exit camera"], ["Buồn ngủ", "Drowsy"],
+  ["Đang theo dõi", "Monitoring active"], ["Camera đang tắt", "Camera is off"],
+  ["Dừng giám sát", "Stop monitoring"], ["Tiếp tục giám sát", "Resume monitoring"],
+  ["Camera chưa sẵn sàng", "Camera is not ready"],
+  ["Không tạo được frame từ webcam", "Could not capture a webcam frame"],
+  ["Không mở được webcam", "Could not open the webcam"],
+  ["Cảnh báo buồn ngủ", "Drowsiness warning"], ["Đóng cảnh báo", "Dismiss warning"],
+  ["Phát hiện dấu hiệu buồn ngủ", "Signs of drowsiness detected"],
+  ["Bạn có muốn nghỉ ngơi một chút không?", "Would you like to take a short break?"],
+  ["Tiếp tục", "Continue"],
+  ["Tắt âm thanh cho lần cảnh báo này", "Mute this alert"],
+  ["Tắt âm cảnh báo lần này", "Mute this warning"],
+  ["Không lưu được sự kiện buồn ngủ: {0}", "Could not save the drowsiness event: {0}", [0]],
+  ["Phiên đã dừng nhưng chưa lưu được thời điểm kết thúc: {0}", "Monitoring stopped, but the end time could not be saved: {0}", [0]],
+  ["Không phát được âm thanh cảnh báo.", "Could not play the alert sound."],
+  ["Chưa tìm thấy địa chỉ backend. Kiểm tra Settings hoặc kết nối Expo Go qua cùng Wi-Fi.", "No backend address found. Check Settings or connect Expo Go on the same Wi-Fi."],
+  ["Cần cấp quyền camera để theo dõi.", "Camera permission is required for monitoring."],
+  ["Backend chưa kết nối tại {0} ({1}). Trên điện thoại, dùng IP LAN của máy tính (không dùng localhost/127.0.0.1), cùng Wi-Fi; Backend chạy với --host 0.0.0.0 và cho phép cổng 8000 qua tường lửa. Camera vẫn mở; đang thử lại.", "Cannot connect to the backend at {0} ({1}). On a phone, use your computer's LAN IP, the same Wi-Fi, and allow port 8000. The camera remains on; retrying."],
+  ["Không thể khởi động camera: {0}", "Could not start the camera: {0}", [0]],
+  ["Camera vẫn chạy, nhưng lịch sử chưa lưu được: {0}", "The camera is running, but history could not be saved: {0}", [0]],
+  ["Đang thử kết nối lại backend: {0}", "Reconnecting to the backend: {0}", [0]],
+  ["Mất kết nối /predict: {0}. Điện thoại cần dùng IP LAN của máy tính (không dùng localhost/127.0.0.1), cùng Wi-Fi; Backend chạy với --host 0.0.0.0. Đang thử lại sau 5 giây.", "Lost connection to /predict: {0}. For local testing, use your computer's LAN IP and the same Wi-Fi. Retrying in 5 seconds."],
+  ["Không lấy được khung hình camera: {0}", "Could not capture a camera frame: {0}", [0]],
+  ["Không mở được camera: {0}", "Could not open the camera: {0}", [0]],
+  ["Giám sát · Lái xe", "Monitoring · Driving"], ["Giám sát · Học tập / Làm việc", "Monitoring · Study / Work"],
+  ["Camera lấy khung hình tạm khoảng mỗi giây để gửi YOLO nhận diện, không lưu vào thư viện ảnh. Hãy giữ trang này ở phía trước khi theo dõi.", "The camera sends temporary frames to YOLO about once a second without saving photos. Keep this screen open while monitoring."],
+  ["Camera và YOLOv8", "Camera & YOLOv8"],
+  ["■ Dừng giám sát", "■ Stop Monitoring"], ["▣ Bắt đầu giám sát", "▣ Start Monitoring"],
+  ["Đang khởi động… (nhấn để hủy)", "Starting… (tap to cancel)"],
+  ["Trạng thái SleepAlert", "SleepAlert Status"],
+  ["⚠ CẢNH BÁO BUỒN NGỦ!", "⚠ DROWSINESS ALERT!"],
+  ["Mất kết nối · camera vẫn mở", "Disconnected · camera remains on"],
+  ["Chưa bắt đầu", "Not started"],
+  ["Mắt nhắm liên tục ≥ 2 giây sẽ phát cảnh báo âm thanh.", "Continuous eye closure for at least 2 seconds triggers an audible alert."],
+  ["Kết quả nhận diện", "Detection results"], ["Chưa có kết quả.", "No results yet."],
+  ["Mắt nhắm", "Closed eyes"], ["Mắt mở", "Open eyes"],
+  ["Web cần HTTPS hoặc localhost để lấy vị trí. Với điện thoại, hãy dùng Expo Go hoặc mở web qua HTTPS.", "Location requires HTTPS or localhost. On a phone, use Expo Go or open the website over HTTPS."],
+  ["Bạn chưa cho phép vị trí. Hãy bật quyền vị trí cho SleepAlert trong trình duyệt hoặc cài đặt điện thoại rồi thử lại.", "Location permission is missing. Enable location for SleepAlert in your browser or phone settings and try again."],
+  ["Lấy vị trí quá lâu. Hãy bật GPS và thử lại ở nơi có tín hiệu tốt hơn.", "Location timed out. Enable GPS and try again where the signal is stronger."],
+  ["Lái xe", "Driving"], ["Học tập / Làm việc", "Study / Work"],
+  ["Cảnh báo kịp thời, hỗ trợ tìm điểm dừng nghỉ gần bạn.", "Timely alerts and help finding nearby rest stops."],
+  ["Giúp duy trì sự tập trung, nhắc nhở nghỉ ngơi hợp lý.", "Stay focused with timely reminders to take a break."],
+  ["Quay về trang chủ", "Back to home"], ["Chọn chế độ giám sát", "Choose a monitoring mode"],
+  ["Lựa chọn chế độ phù hợp với nhu cầu của bạn", "Choose the mode that suits your needs"],
+  ["Chế độ giám sát", "Monitoring mode"], ["Bắt đầu giám sát", "Start Monitoring"],
+  ["Trạm dừng nghỉ", "Rest stop"], ["Quán cà phê", "Cafe"], ["Nơi lưu trú", "Lodging"],
+  ["Đang lấy vị trí hiện tại…", "Getting your current location…"],
+  ["Đang tìm địa điểm trong bán kính 3 km…", "Searching for places within 3 km…"],
+  ["Không tải được địa điểm gần bạn.", "Could not load nearby places."],
+  ["Dữ liệu địa điểm không hợp lệ.", "Invalid place data."],
+  ["Chưa tìm thấy quán cà phê hoặc nơi lưu trú trong bán kính 3 km.", "No cafes or lodging found within 3 km."],
+  ["Dịch vụ tìm địa điểm phản hồi chậm. Hãy thử lại.", "The place search timed out. Please try again."],
+  ["Không lấy được vị trí hoặc địa điểm. Hãy kiểm tra quyền vị trí và kết nối mạng.", "Could not get your location or nearby places. Check location permission and your connection."],
+  ["Không mở được Google Maps. Hãy thử lại.", "Could not open Google Maps. Please try again."],
+  ["Địa điểm gần bạn", "Nearby places"],
+  ["Chỉ đường đến {0}, cách khoảng {1} đường chim bay", "Directions to {0}, approximately {1} away in a straight line"],
+  ["Tìm quanh vị trí này trên Google Maps", "Search this area on Google Maps"],
+  ["Cập nhật vị trí", "Refresh location"], ["Thử lấy vị trí và tìm lại", "Retry location and search"],
+  ["Vị trí có sai số khoảng {0} m. Khoảng cách có thể chênh lệch.", "Location accuracy is about {0} m. Distances may vary."],
+  ["Khoảng cách đường chim bay. Chọn địa điểm để xem đường đi trên Google Maps.", "Distances are measured in a straight line. Select a place for directions on Google Maps."],
+  ["Không mở được trang nguồn dữ liệu.", "Could not open the data source page."],
+  ["Dữ liệu từ Geoapify", "Powered by Geoapify"],
+  ["© Cộng tác viên OpenStreetMap", "© OpenStreetMap contributors"],
+  ["Báo cáo", "Reports"],
+  ["Báo cáo sẽ khả dụng khi kết nối API lịch sử giám sát.", "Reports will be available when a monitoring history API is connected."],
+  ["Chợp mắt ngắn", "Short nap"], ["Nghỉ ngắn để nạp lại năng lượng.", "Take a short break to recharge."],
+  ["Tìm một chỗ ngồi hoặc nằm thoải mái, đặt điện thoại xuống và nhắm mắt. Chọn thời lượng phù hợp trước khi bắt đầu nghỉ.", "Find a comfortable place to sit or lie down, put your phone aside, and close your eyes. Choose a suitable duration before starting."],
+  ["Giãn cơ", "Stretching"], ["Vận động nhẹ để thư giãn cơ thể.", "Gentle movement to relax your body."],
+  ["Rời màn hình, đứng dậy và thả lỏng vai. Vươn hai tay lên, xoay vai nhẹ nhàng rồi đi lại một chút. Dừng nếu cảm thấy đau hoặc khó chịu.", "Step away from the screen, stand up, and relax your shoulders. Stretch your arms, gently roll your shoulders, and walk around. Stop if you feel pain or discomfort."],
+  ["Thư giãn mắt", "Rest your eyes"],
+  ["Cho mắt nghỉ ngơi sau thời gian nhìn màn hình.", "Give your eyes a break from the screen."],
+  ["Nhìn ra xa khỏi màn hình và chớp mắt tự nhiên. Bạn có thể nhắm mắt một lát, thả lỏng khuôn mặt và giữ tư thế thoải mái.", "Look away from the screen and blink naturally. Close your eyes briefly, relax your face, and maintain a comfortable posture."],
+  ["Không phát được âm thanh. Hãy thử lại.", "Could not play audio. Please try again."],
+  ["Thư giãn một chút để lấy lại sự tập trung.", "Take a moment to relax and refocus."],
+  ["Chế độ tập trung", "Focus mode"], ["Đã hoàn thành thời gian nghỉ", "Break complete"],
+  ["Đã tạm dừng", "Paused"], ["Đang nghỉ ngơi", "Resting"], ["Thời gian nghỉ ngơi", "Break time"],
+  ["Chọn thời gian nghỉ", "Choose a break duration"], ["Thời gian nghỉ", "Break duration"],
+  ["phút", "minutes"], ["Tạm dừng nghỉ", "Pause break"], ["Tiếp tục nghỉ", "Resume break"],
+  ["Bắt đầu lượt nghỉ mới", "Start a new break"], ["Bắt đầu nghỉ ngơi", "Start break"],
+  ["Phát lại âm báo", "Replay alarm"], ["Hoạt động gợi ý", "Suggested activities"],
+  ["Những hoạt động đơn giản giúp bạn thư giãn.", "Simple activities to help you relax."],
+  ["Tắt âm thanh thư giãn", "Turn off relaxing audio"], ["Bật âm thanh thư giãn", "Turn on relaxing audio"],
+  ["Âm thanh thư giãn", "Relaxing audio"], ["Đang phát · Chạm để tắt", "Playing · Tap to stop"],
+  ["Âm thanh nền nhẹ nhàng.", "Gentle background audio."],
+  ["Sau khi nghỉ", "After your break"], ["Bạn muốn làm gì tiếp theo?", "What would you like to do next?"],
+  ["Tiếp tục học tập", "Continue studying"], ["Nghỉ thêm 5 phút", "Rest for 5 more minutes"],
+  ["Đóng hướng dẫn", "Close instructions"], ["Đã hiểu", "Got it"],
+  ["Không phát được âm báo kết thúc nghỉ. Hãy kiểm tra âm lượng và thử phát lại.", "Could not play the break completion alarm. Check the volume and try again."],
+  ["Không phát được âm báo kết thúc nghỉ. Hãy cho phép âm thanh trong trình duyệt hoặc chọn file khác trong Cài đặt.", "Could not play the break completion alarm. Allow audio in your browser or choose another file in Settings."],
+  ["Không phát được âm báo. Hãy kiểm tra âm lượng hoặc chọn file khác.", "Could not play the alarm. Check the volume or choose another file."],
+  ["Không phát được âm báo. Kiểm tra âm lượng thiết bị.", "Could not play the alarm. Check your device volume."],
+  ["Không lưu được âm báo đã chọn.", "Could not save the selected alarm."],
+  ["Âm đã tải lên: {0}", "Uploaded sound: {0}"],
+  ["↑ Chọn âm từ máy (MP3, WAV, M4A · tối đa 1 MB)", "↑ Choose an audio file (MP3, WAV, M4A · up to 1 MB)"],
+  ["Bíp mặc định", "Default beep"], ["Bíp nhẹ", "Soft beep"], ["Bíp đôi", "Double beep"],
+  ["Chọn file MP3, WAV hoặc M4A.", "Choose an MP3, WAV, or M4A file."],
+  ["File âm báo cần nhỏ hơn 1 MB.", "The alarm file must be smaller than 1 MB."],
+  ["Không đọc được file âm thanh.", "Could not read the audio file."],
+  ["Tài khoản SleepAlert", "SleepAlert account"],
+  ["Bạn đang đăng nhập bằng tài khoản này.", "You are signed in with this account."],
+  ["Âm báo buồn ngủ", "Drowsiness alarm"],
+  ["Chọn âm sẽ phát khi mắt nhắm liên tục ít nhất 2 giây.", "Choose the sound for continuous eye closure of at least 2 seconds."],
+  ["Âm báo kết thúc nghỉ ngơi", "Break completion alarm"],
+  ["Phát một lần khi hết giờ nghỉ. Chọn âm để nghe ngay.", "Plays once when your break ends. Select a sound to preview it."],
+  ["Địa chỉ máy chủ", "Backend address"],
+  ["App tự lấy IP máy tính từ Expo Go khi có thể.", "The app detects your computer's IP from Expo Go when possible."],
+  ["Dùng địa chỉ tự động: {0}", "Use the detected address: {0}"],
+  ["Điện thoại và máy tính cần cùng Wi-Fi. Chạy backend với --host 0.0.0.0 --port 8000. Địa chỉ này được lưu cho lần mở app sau.", "For local testing, use the same Wi-Fi and run the backend with --host 0.0.0.0 --port 8000. The address is saved for next time."],
+  ["Cài đặt nhận diện", "Detection settings"],
+  ["Nhắm mắt: 2 giây · Độ tin cậy tối thiểu: 50%.", "Eye closure: 2 seconds · Minimum confidence: 50%."],
+  ["Đăng xuất", "Sign out"],
+  ["Hãy nhập địa chỉ Backend trong phần Kết nối API.", "Enter the backend address in API connection settings."],
+  ["Backend phản hồi quá lâu. Hãy kiểm tra terminal Backend và kết nối MongoDB.", "The server timed out. Check the backend and MongoDB connection."],
+  ["Không kết nối được Backend tại {0}. Kiểm tra địa chỉ API và terminal Backend.", "Cannot connect to the backend at {0}. Check the API address and backend."],
+  ["Backend đang gặp lỗi. Hãy kiểm tra terminal Backend và thử lại.", "The server encountered an error. Check the backend and try again."],
+  ["Yêu cầu không thành công. Vui lòng thử lại.", "The request failed. Please try again."],
+  ["Chưa cấu hình địa chỉ máy chủ.", "Backend URL is not configured."],
+  ["Backend phản hồi quá 15 giây. Kiểm tra MongoDB hoặc tải lại lịch sử sau.", "The server took over 15 seconds to respond. Check MongoDB or reload history later."],
+  ["Trình duyệt không kết nối được {0}. Kiểm tra Backend, địa chỉ API và CORS cho địa chỉ web đang mở.", "Cannot connect to {0}. Check the backend, API address, and CORS settings."],
+  ["Không có ảnh hợp lệ để gửi lên Backend.", "No valid image is available to send to the backend."],
+  ["Email đã được đăng ký.", "This email is already registered."],
+  ["Email hoặc mật khẩu không chính xác.", "Incorrect email or password."],
+  ["Phiên đăng nhập không hợp lệ hoặc đã hết hạn.", "Your sign-in session is invalid or has expired."],
+  ["Không tìm thấy tài khoản.", "Account not found."],
+  ["Họ tên cần có ít nhất 2 ký tự.", "Full name must contain at least 2 characters."],
+  ["Email không hợp lệ.", "Invalid email address."],
+  ["Session ID không hợp lệ.", "Invalid session ID."],
+  ["Không tìm thấy phiên đang giám sát.", "Active monitoring session not found."],
+  ["Phiên không tồn tại hoặc đã kết thúc.", "This session does not exist or has already ended."],
+  ["Chỉ hỗ trợ ảnh JPEG và PNG", "Only JPEG and PNG images are supported"],
+  ["Ảnh quá lớn", "Image too large"], ["Ảnh không hợp lệ", "Invalid image"],
+  ["Chưa cấu hình đăng nhập trên máy chủ.", "Authentication is not configured. Set MongoDB and JWT settings in backend/.env."],
+  ["Chưa cấu hình lưu trữ lịch sử trên máy chủ.", "MongoDB history storage is not configured. Check backend/.env."],
+  ["Thiếu mã xác thực", "Missing bearer token"],
+  ["Mã truy cập không hợp lệ", "Invalid access token"],
+  ["Chưa cấu hình Geoapify. Thêm GEOAPIFY_API_KEY vào backend/.env rồi khởi động lại Backend.", "Geoapify is not configured. Add GEOAPIFY_API_KEY to backend/.env and restart the backend."],
+  ["Dịch vụ đang bận. Hãy thử lại sau một lát.", "The service is busy. Please try again shortly."],
+  ["Geoapify từ chối API key. Kiểm tra key và giới hạn truy cập trong tài khoản Geoapify.", "Geoapify rejected the API key. Check your key and access limits in Geoapify."],
+  ["Geoapify đã chạm giới hạn lượt gọi. Hãy thử lại sau hoặc mở Google Maps.", "Geoapify's request limit has been reached. Try again later or open Google Maps."],
+  ["Geoapify đang gặp lỗi. Hãy thử lại sau hoặc mở Google Maps.", "Geoapify encountered an error. Try again later or open Google Maps."],
+  ["Chưa kết nối được Geoapify. Hãy thử lại sau hoặc mở Google Maps.", "Cannot connect to Geoapify. Try again later or open Google Maps."],
+];
+
+const normalize = (value) => value.replace(/\s+/g, " ").trim();
+const catalog = new Map();
+const templates = [];
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+for (const [vi, en, translatedSlots = []] of messages) {
+  for (const source of [vi, en]) {
+    const key = normalize(source);
+    if (/\{\d+\}/.test(key)) {
+      const slots = [];
+      const parts = key.split(/(\{\d+\})/g);
+      const pattern = parts.map((part) => {
+        const match = /^\{(\d+)\}$/.exec(part);
+        if (!match) return escapeRegex(part);
+        slots.push(Number(match[1]));
+        return "(.+?)";
+      }).join("");
+      templates.push({ regex: new RegExp(`^${pattern}$`), slots, vi, en, translatedSlots });
+    } else if (!catalog.has(key)) {
+      catalog.set(key, { vi, en });
+    }
+  }
+}
+for (const [alias, label] of [["close_eye", "Closed eyes"], ["eye_closed", "Closed eyes"], ["open_eye", "Open eyes"]]) {
+  catalog.set(alias, catalog.get(label));
+}
+
+export function translate(value, language = "vi", depth = 0) {
+  if (typeof value !== "string" || !value.trim()) return value;
+  const key = normalize(value);
+  const target = language === "en" ? "en" : "vi";
+  const entry = catalog.get(key);
+  let result = entry?.[target];
+  if (result === undefined) {
+    for (const template of templates) {
+      const match = template.regex.exec(key);
+      if (!match) continue;
+      const values = {};
+      template.slots.forEach((slot, i) => { values[slot] = match[i + 1]; });
+      result = template[target].replace(/\{(\d+)\}/g, (_, slot) => {
+        const argument = values[slot];
+        return depth < 3 && template.translatedSlots.includes(Number(slot))
+          ? translate(argument, target, depth + 1)
+          : argument;
+      });
+      break;
+    }
+  }
+  if (result === undefined) return value;
+  // Preserve spaces around JSX fragments such as "5" + " minutes".
+  return `${value.match(/^\s*/)[0]}${result}${value.match(/\s*$/)[0]}`;
+}
+
+export function translateContent(children, t) {
+  if (Array.isArray(children)) {
+    if (children.every((child) => child == null || ["string", "number", "boolean"].includes(typeof child))) {
+      const joined = children.filter((child) => child != null && typeof child !== "boolean").join("");
+      const translated = t(joined);
+      if (translated !== joined) return translated;
+    }
+    return children.map((child) => translateContent(child, t));
+  }
+  return typeof children === "string" ? t(children) : children;
+}

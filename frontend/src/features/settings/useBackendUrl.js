@@ -14,6 +14,11 @@ function isLanHost(host) {
 }
 
 function getSuggestedUrl() {
+  // Deployed web always uses the API behind its own reverse proxy.
+  if (Platform.OS === "web" && !__DEV__) {
+    return typeof window !== "undefined" ? `${window.location.origin}/api` : "";
+  }
+
   const configured = process.env.EXPO_PUBLIC_API_URL?.trim();
   if (configured) return configured;
 
@@ -49,6 +54,11 @@ export function useBackendUrl() {
 
   useEffect(() => {
     let active = true;
+    // Never let an old LAN/HTTP URL override the deployed web origin.
+    if (Platform.OS === "web" && !__DEV__) {
+      setReady(true);
+      return undefined;
+    }
     AsyncStorage.getItem(STORAGE_KEY)
       .then((saved) => {
         if (!active) return;
@@ -71,6 +81,7 @@ export function useBackendUrl() {
   }, []);
 
   function changeApiUrl(value) {
+    if (Platform.OS === "web" && !__DEV__) return;
     setApiUrl(value);
     AsyncStorage.setItem(STORAGE_KEY, value).catch(() => {});
   }
