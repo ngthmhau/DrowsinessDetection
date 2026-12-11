@@ -120,3 +120,99 @@ jobs:
         run: |
           docker push "$IMAGE:sha-$GITHUB_SHA"
           docker push "$IMAGE:latest"
+
+  deploy:
+    name: Deploy to EC2
+    needs: [publish-images]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: [self-hosted, Linux, X64, sleepalert-deploy]
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      packages: read
+
+    concurrency:
+      group: sleepalert-production
+      cancel-in-progress: false
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: /home/ubuntu/DrowsinessDetection
+
+    env:
+      IMAGE_TAG: sha-${{ github.sha }}
+      SITE_URL: https://sleepalert.54-206-105-107.sslip.io
+
+    steps:
+      - name: Check this is the latest main commit
+        id: current
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          remote_sha="$(
+            curl --fail --silent --show-error \
+              --header "Authorization: Bearer $GH_TOKEN" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/git/ref/heads/main" \
+              | python3 -c "import json,sys; print(json.load(sys.stdin)['object']['sha'])"
+          )"
+
+          if [ "$remote_sha" = "$GITHUB_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping deployment: main has a newer commit."
+          fi
+
+      - name: Pull and deploy release
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          auth_dir="$(mktemp -d)"
+          trap 'sudo -n rm -f -- "$auth_dir/config.json"; rmdir "$auth_dir"' EXIT
+
+          echo "$GHCR_TOKEN" | sudo -n env DOCKER_CONFIG="$auth_dir" \
+            docker login ghcr.io \
+              --username "$GITHUB_ACTOR" \
+              --password-stdin
+
+          compose() {
+            sudo -n env \
+              IMAGE_TAG="$IMAGE_TAG" \
+              DOCKER_CONFIG="$auth_dir" \
+              docker compose \
+                -p drowsinessdetection \
+                -f compose.registry.yaml "$@"
+          }
+
+          echo "Deploying $IMAGE_TAG"
+          compose config --quiet
+
+          # Download both images before replacing containers.
+          compose pull backend frontend
+
+          compose up -d --no-build --pull never backend frontend
+          compose ps
+
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error --max-time 5 \
+                 "$SITE_URL/api/health" > /dev/null \
+              && curl --fail --silent --show-error --max-time 5 \
+                 "$SITE_URL/" > /dev/null; then
+              echo "Deployment health checks passed."
+              exit 0
+            fi
+
+            echo "Waiting for application: attempt $attempt/18"
+            sleep 5
+          done
+
+          compose logs --tail=60 backend frontend caddy
+          echo "Deployment health checks failed."
+          exit 1
