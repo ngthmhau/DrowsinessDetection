@@ -166,7 +166,7 @@ function AppContent() {
     ) : page === "History" ? (
       <History summary={history.summary} apiUrl={apiUrl} token={auth.token} loading={history.loading} error={history.error} />
     ) : page === "Reporting" ? (
-      <Reporting summary={history.summary} loading={history.loading} error={history.error}
+      <Reporting apiUrl={apiUrl} token={auth.token} onViewHistory={() => navigate("History")} summary={history.summary} loading={history.loading} error={history.error}
         onRefresh={history.refresh} onStart={goLiveAndStart} />
     ) : page === "Rest" ? (
       <Rest
@@ -239,7 +239,7 @@ function AppContent() {
       />
       <View style={styles.layout}>
         {wide && <SidebarNavigation page={page} onNavigate={navigate} />}
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, minHeight: 0 }}>
           {nativeCameraMode ? (
             <View style={{ flex: 1 }}>{pageContent}</View>
           ) : (

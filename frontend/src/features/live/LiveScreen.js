@@ -1,4 +1,3 @@
-import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform, View } from "react-native";
 import { useCameraPermissions } from "expo-camera";
@@ -9,9 +8,7 @@ import DetectionOverlay from "./DetectionOverlay";
 import CameraMonitoringView from "./CameraMonitoringView";
 import DrowsinessAlertModal from "./DrowsinessAlertModal";
 import { createLiveApi } from "./api";
-import { C } from "../../shared/theme";
-import styles from "../../shared/styles";
-import { Button, Card, Txt } from "../../shared/components/UI";
+import MonitoringPanel from "./MonitoringPanel";
 import { getAlarmSource } from "../settings/alarmSounds";
 
 const noop = () => {};
@@ -33,7 +30,6 @@ export default function Live({
   historyError = "",
   onRunningChange = noop,
 }) {
-  const { t } = useLanguage();
   const camera = useRef(null);
   const detector = useRef(createDrowsinessDetector());
   const busy = useRef(false);
@@ -355,82 +351,31 @@ export default function Live({
   return (
     <>
       {alertPopup}
-      <Txt style={styles.heading}>{monitoringMode === "driving" ? "Giám sát · Lái xe" : "Giám sát · Học tập / Làm việc"}</Txt>
-      <Txt style={styles.demo}>
-        Camera lấy khung hình tạm khoảng mỗi giây để gửi YOLO nhận diện, không
-        lưu vào thư viện ảnh. Hãy giữ trang này ở phía trước khi theo dõi.
-      </Txt>
-      <Card title="Camera & YOLOv8" subtitle={Platform.OS === "web" ? undefined : `API: ${apiUrl}`}>
-        <View style={styles.cameraBox}>
-          {running ? (
-            <View
-              onLayout={({ nativeEvent }) =>
-                setPreviewSize({
-                  width: nativeEvent.layout.width,
-                  height: nativeEvent.layout.height,
-                })
-              }
-              style={{ width: "100%", height: "100%", position: "relative" }}
-            >
-              <CameraPreview
-                ref={camera}
-                onReady={() => {
-                  ready.current = true;
-                }}
-                onError={handleCameraError}
-              />
-              <DetectionOverlay
-                detections={detections}
-                source={sourceSize}
-                frameSize={previewSize}
-              />
-            </View>
-          ) : (
-            <Txt style={{ color: C.dark }}>Camera đang tắt</Txt>
-          )}
+      <MonitoringPanel
+        monitoringMode={monitoringMode}
+        running={running}
+        monitoringRequested={monitoringRequested}
+        connection={connection}
+        result={result}
+        detections={detections}
+        error={error}
+        historyError={historyError}
+        onToggle={() => onMonitoringRequest(!monitoringRequested)}
+      >
+        <View
+          onLayout={({ nativeEvent }) =>
+            setPreviewSize({ width: nativeEvent.layout.width, height: nativeEvent.layout.height })
+          }
+          style={{ width: "100%", height: "100%", position: "relative" }}
+        >
+          <CameraPreview ref={camera}
+            onReady={() => { ready.current = true; }}
+            onError={handleCameraError}
+          />
+          <DetectionOverlay detections={detections} source={sourceSize} frameSize={previewSize}
+            resizeMode={Platform.OS === "web" ? "contain" : "cover"} />
         </View>
-        <Button
-          onPress={() => onMonitoringRequest(!monitoringRequested)}
-          style={{ marginTop: 15 }}
-        >
-          {running
-            ? "■ Stop Monitoring"
-            : monitoringRequested
-              ? "Đang khởi động… (nhấn để hủy)"
-              : "▣ Start Monitoring"}
-        </Button>
-      </Card>
-      <Card title="SleepAlert Status">
-        <Txt
-          style={{
-            fontSize: 19,
-            fontWeight: "700",
-            color: result.isDrowsy || connection === "reconnecting" ? C.red : C.green,
-          }}
-        >
-          {result.isDrowsy
-            ? "⚠ CẢNH BÁO BUỒN NGỦ!"
-            : connection === "reconnecting"
-              ? "Mất kết nối · camera vẫn mở"
-              : running
-                ? "Đang theo dõi"
-                : "Chưa bắt đầu"}
-        </Txt>
-        <Txt style={[styles.muted, { marginTop: 8 }]}>
-          Mắt nhắm liên tục ≥ 2 giây sẽ phát cảnh báo âm thanh.
-        </Txt>
-        {error ? <Txt style={{ color: C.red, marginTop: 10 }}>{error}</Txt> : null}
-        {historyError ? <Txt style={{ color: C.red, marginTop: 8 }}>{historyError}</Txt> : null}
-      </Card>
-      <Card title="Kết quả nhận diện">
-        <Txt style={styles.muted}>
-          {detections.length
-            ? detections
-                .map((item) => `${t(item.class)} ${Math.round(item.confidence * 100)}%`)
-                .join(" · ")
-            : "Chưa có kết quả."}
-        </Txt>
-      </Card>
+      </MonitoringPanel>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { blockTypography } from "../../shared/typography";
 import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import { LinearGradient } from "expo-linear-gradient";
 import { ChartColumnIncreasing, Info } from "lucide-react-native";
@@ -7,10 +8,11 @@ import { Txt } from "../../shared/components/UI";
 
 const periodOptions = ["This week", "30 days"];
 
-function makeSeries(records, period, locale) {
-  const days = period === "This week" ? 7 : 30;
+function makeSeries(records, period, locale, dateRange) {
+  const selectedDays = dateRange ? Math.round((Date.parse(dateRange.end) - Date.parse(dateRange.start)) / 86400000) + 1 : 0;
+  const days = dateRange ? Math.max(1, Math.min(30, selectedDays)) : period === "This week" ? 7 : 30;
   const counts = new Map(records.map((row) => [row._id, row.count]));
-  const today = new Date();
+  const today = dateRange ? new Date(dateRange.end + "T00:00:00Z") : new Date();
   const utcToday = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
   return Array.from({ length: days }, (_, index) => {
     const date = new Date(utcToday - (days - index - 1) * 86400000);
@@ -22,11 +24,11 @@ function makeSeries(records, period, locale) {
   });
 }
 
-export default function WeeklyAlertsChart({ period, onPeriodChange, records = [], title = "Weekly alert analytics", subtitle = "Recorded drowsiness events · your account", periodLabels = {} }) {
+export default function WeeklyAlertsChart({ period, onPeriodChange, records = [], title = "Weekly alert analytics", subtitle = "Recorded drowsiness events · your account", periodLabels = {}, dateRange }) {
   const { t, locale } = useLanguage();
   const { width } = useWindowDimensions();
   const compact = width < 680;
-  const series = makeSeries(records, period, locale);
+  const series = makeSeries(records, period, locale, dateRange);
   const maxValue = Math.max(1, ...series.map((point) => point.value));
 
   return (
@@ -62,7 +64,7 @@ export default function WeeklyAlertsChart({ period, onPeriodChange, records = []
       <View style={styles.dataNotice}>
         <Info size={13} color="#6380a5" />
         <Txt style={styles.noticeText}>
-          {records.length ? "Counts come from saved detection events (UTC)." : "No detection events have been recorded yet."}
+          {records.length ? dateRange ? "Số liệu cảnh báo đã lưu · Giờ Việt Nam (UTC+7)." : "Counts come from saved detection events (UTC)." : "No detection events have been recorded yet."}
         </Txt>
       </View>
 
@@ -101,23 +103,23 @@ const styles = StyleSheet.create({
   headerCompact: { flexDirection: "column" },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 11 },
   titleIcon: { width: 38, height: 38, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: "#eaf2ff" },
-  title: { color: C.dark, fontSize: 16, fontWeight: "700" },
-  subtitle: { color: C.muted, fontSize: 10, marginTop: 3 },
+  title: { ...blockTypography.title },
+  subtitle: { ...blockTypography.muted, marginTop: 3 },
   periodSwitch: { flexDirection: "row", backgroundColor: "#f0f4fa", borderRadius: 12, padding: 3 },
   periodSwitchCompact: { alignSelf: "stretch", justifyContent: "space-between" },
   periodButton: { borderRadius: 9, paddingVertical: 7, paddingHorizontal: 12 },
   periodButtonActive: { backgroundColor: "white", shadowColor: "#526b91", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 1 },
-  periodText: { color: C.muted, fontSize: 10, fontWeight: "600" },
+  periodText: { ...blockTypography.label },
   periodTextActive: { color: C.primary },
   dataNotice: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "#f4f7fc", borderRadius: 10, paddingHorizontal: 9, paddingVertical: 6, marginTop: 14 },
-  noticeText: { color: "#6f819b", fontSize: 9 },
+  noticeText: { ...blockTypography.caption },
   chartArea: { height: 204, marginTop: 10, position: "relative" },
   gridLines: { position: "absolute", top: 13, bottom: 27, left: 0, right: 0, justifyContent: "space-between" },
   gridLine: { width: "100%", height: 1, backgroundColor: "#eaf0f7" },
   columns: { flex: 1, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-around", paddingHorizontal: 4 },
   column: { flex: 1, alignItems: "center", justifyContent: "flex-end", height: "100%" },
-  valueLabel: { color: "#647b99", fontSize: 10, marginBottom: 5 },
+  valueLabel: { ...blockTypography.caption, marginBottom: 5 },
   barTrack: { width: "54%", minWidth: 10, height: 150, alignItems: "center", justifyContent: "flex-end" },
   bar: { width: "100%", minWidth: 2, borderTopLeftRadius: 10, borderTopRightRadius: 10 },
-  axisLabel: { color: "#7889a1", fontSize: 10, marginTop: 8 },
+  axisLabel: { ...blockTypography.caption, marginTop: 8 },
 });

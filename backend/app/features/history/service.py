@@ -9,6 +9,7 @@ from ...schemas.history import (
     StartSessionResponse, SessionStartCreate, SessionProgress, SessionStopCreate, SessionPageResponse,
 )
 from .repository import HistoryRepository
+from .report_repository import ReportRepository
 
 
 class HistoryServiceError(Exception):
@@ -20,6 +21,10 @@ class HistoryServiceError(Exception):
 class HistoryService:
     def __init__(self, sessions_collection, events_collection):
         self.repository = HistoryRepository(sessions_collection, events_collection)
+
+    async def report_period(self, user, start, end):
+        repository = ReportRepository(self.repository.sessions, self.repository.events)
+        return await repository.load(ObjectId(user.id), start, end)
 
     @staticmethod
     def _object_id(value):

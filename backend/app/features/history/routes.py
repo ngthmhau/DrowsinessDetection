@@ -1,3 +1,4 @@
+from datetime import date, datetime, timedelta, timezone
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, status
 
 from ...schemas.auth import UserResponse
@@ -93,3 +94,15 @@ async def list_events(
 @router.get("/summary", response_model=HistorySummaryResponse)
 async def get_summary(user: UserResponse = Depends(get_current_user), service: HistoryService = Depends(get_history_service)):
     return await service.summary(user)
+
+
+@router.get("/report")
+async def report_period(
+    start_date: date | None = Query(default=None), end_date: date | None = Query(default=None),
+    user: UserResponse = Depends(get_current_user), service: HistoryService = Depends(get_history_service),
+):
+    today = datetime.now(timezone(timedelta(hours=7))).date()
+    end = end_date or today
+    if end < date(1970, 1, 1) or end > today or (start_date is not None and (start_date < date(1970, 1, 1) or start_date > end)):
+        raise HTTPException(status_code=422, detail="Khoảng ngày không hợp lệ hoặc ở tương lai.")
+    return await service.report_period(user, start_date, end)

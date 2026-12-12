@@ -38,6 +38,7 @@ export function createHistoryApi(baseUrl, token) {
     saveProgress: (sessionId, payload) => request(baseUrl, token, `/history/sessions/${sessionId}/progress`, "POST", payload),
     recordEvent: (sessionId, payload) => request(baseUrl, token, `/history/sessions/${sessionId}/events`, "POST", payload),
     loadSessionPage: (page, pageSize) => request(baseUrl, token, `/history/sessions/page?page=${page}&page_size=${pageSize}`),
+    loadReport: (start, end) => request(baseUrl, token, `/history/report?end_date=${encodeURIComponent(end)}${start ? "&start_date=" + encodeURIComponent(start) : ""}`),
     load: async () => {
       const [summary, sessions, events] = await Promise.all([
         request(baseUrl, token, "/history/summary"),

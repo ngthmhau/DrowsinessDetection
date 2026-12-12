@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { C } from "./theme";
+import { pageTypography, blockTypography } from "./typography";
 import { applyPlatformStyles } from "./platformStyles";
 
 const styles = StyleSheet.create(
@@ -23,8 +24,8 @@ const styles = StyleSheet.create(
       width: "100%",
       alignSelf: "center",
     },
-    text: { color: C.text },
-    heading: { fontSize: 27, fontWeight: "800", color: C.dark },
+    text: { ...blockTypography.body },
+    heading: pageTypography.title,
     eyebrow: {
       color: C.muted,
       fontSize: 10,
@@ -60,7 +61,7 @@ const styles = StyleSheet.create(
       borderWidth: 1,
       borderColor: "#d5e4fb",
     },
-    buttonText: { color: "white", fontSize: 12, fontWeight: "700" },
+    buttonText: { ...blockTypography.button },
     card: {
       backgroundColor: "white",
       borderWidth: 1,
@@ -74,14 +75,8 @@ const styles = StyleSheet.create(
       shadowRadius: 14,
       elevation: 2,
     },
-    cardTitle: {
-      fontSize: 16,
-      lineHeight: 24,
-      fontWeight: "700",
-      color: C.dark,
-      marginBottom: 8,
-    },
-    muted: { fontSize: 11, color: C.muted, lineHeight: 17 },
+    cardTitle: { ...blockTypography.title, marginBottom: 8 },
+    muted: { ...blockTypography.muted },
     kpis: {
       flexDirection: "row",
       flexWrap: "wrap",
@@ -100,7 +95,7 @@ const styles = StyleSheet.create(
     },
     kpiFeatured: { backgroundColor: C.primary },
     kpiLabel: { fontSize: 11, color: C.muted },
-    kpiValue: { fontSize: 26, fontWeight: "800", color: C.dark },
+    kpiValue: { ...blockTypography.value },
     white: { color: "white" },
     pill: {
       alignSelf: "flex-start",

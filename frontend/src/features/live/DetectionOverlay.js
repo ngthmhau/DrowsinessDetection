@@ -1,14 +1,14 @@
 import { View } from "react-native";
 import { Txt } from "../../shared/components/UI";
 
-export default function DetectionOverlay({ detections, source, frameSize, mirrored = true }) {
+export default function DetectionOverlay({ detections, source, frameSize, mirrored = true, resizeMode = "cover" }) {
   if (
     !frameSize?.width ||
     !frameSize?.height ||
     !source?.width ||
     !source?.height
   ) return null;
-  const scale = Math.max(frameSize.width / source.width, frameSize.height / source.height);
+  const scale = (resizeMode === "contain" ? Math.min : Math.max)(frameSize.width / source.width, frameSize.height / source.height);
   const offsetX = (frameSize.width - source.width * scale) / 2;
   const offsetY = (frameSize.height - source.height * scale) / 2;
   return (

@@ -1,3 +1,4 @@
+import { blockTypography } from "../../shared/typography";
 import { StyleSheet, View } from "react-native";
 import { Txt } from "../../shared/components/UI";
 
@@ -9,8 +10,18 @@ export default function DashboardStatCard({
   tint,
   iconColor,
   featured = false,
+  compact = false,
+  columns = 2,
   width,
 }) {
+  if (compact) return (
+    <View style={[styles.compactCard, { flexBasis: columns === 4 ? "20%" : "45%" }, featured && styles.compactFeatured]}>
+      <Icon size={20} color={featured ? "white" : iconColor} strokeWidth={1.8} />
+      <Txt style={[styles.compactLabel, featured && { color: "white" }]}>{label}</Txt>
+      <Txt translate={false} style={[styles.compactValue, featured && { color: "white" }]}>{value}</Txt>
+      <Txt style={[styles.compactNote, featured && { color: "white" }]}>{note}</Txt>
+    </View>
+  );
   return (
     <View style={[styles.card, { width }, featured && styles.featured]}>
       <View style={styles.topRow}>
@@ -26,6 +37,11 @@ export default function DashboardStatCard({
 }
 
 const styles = StyleSheet.create({
+  compactCard: { flexBasis: "45%", flexGrow: 1, minWidth: 0, minHeight: 143, padding: 12, borderRadius: 17, backgroundColor: "white", alignItems: "flex-start" },
+  compactFeatured: { backgroundColor: "#4785f1" },
+  compactValue: { ...blockTypography.value, marginTop: 10 },
+  compactLabel: { ...blockTypography.label, marginTop: 7 },
+  compactNote: { ...blockTypography.caption, marginTop: 8 },
   card: {
     minHeight: 139,
     padding: 17,
@@ -43,10 +59,10 @@ const styles = StyleSheet.create({
   featured: { backgroundColor: "#4a86ef", borderColor: "#4a86ef" },
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
   iconWrap: { width: 42, height: 42, borderRadius: 15, alignItems: "center", justifyContent: "center" },
-  note: { color: "#18a98c", fontSize: 10, fontWeight: "700" },
+  note: { ...blockTypography.caption, color: "#18a98c" },
   noteFeatured: { color: "#e8f1ff" },
-  label: { color: "#657690", fontSize: 11, fontWeight: "500" },
+  label: { ...blockTypography.label },
   labelFeatured: { color: "#e7f0ff" },
-  value: { color: "#172b4d", fontSize: 25, fontWeight: "800", marginTop: 3 },
+  value: { ...blockTypography.value, marginTop: 3 },
   valueFeatured: { color: "white" },
 });

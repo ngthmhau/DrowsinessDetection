@@ -1,3 +1,4 @@
+import { blockTypography } from "../../shared/typography";
 import { useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { BookOpen, CarFront, ChevronDown, ChevronUp, Monitor } from "lucide-react-native";
@@ -102,21 +103,21 @@ const s = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 13, paddingVertical: 15, gap: 12, minHeight: 77 },
   icon: { width: 40, height: 40, borderRadius: 13, justifyContent: "center", alignItems: "center" },
   identity: { flex: 1, minWidth: 0, gap: 5 },
-  mode: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: "#122c42" },
-  range: { fontSize: 11, lineHeight: 17, color: "#53667c" },
+  mode: { ...blockTypography.section },
+  range: { ...blockTypography.caption },
   action: { alignItems: "flex-end", gap: 4, flexShrink: 0 },
   badge: { borderRadius: 20, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { fontSize: 11, lineHeight: 16 },
-  actionText: { fontSize: 10, lineHeight: 15, color: "#62728a" },
+  badgeText: { ...blockTypography.caption },
+  actionText: { ...blockTypography.caption },
   body: { borderTopWidth: 1, borderTopColor: "#efefef", paddingHorizontal: 13, paddingTop: 20, paddingBottom: 22 },
-  section: { color: "#415a73", fontSize: 11, lineHeight: 17, fontWeight: "500", marginBottom: 10 },
+  section: { ...blockTypography.label, marginBottom: 10 },
   infoRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 14, marginBottom: 18 },
-  label: { fontSize: 11, lineHeight: 17, color: "#62728a" },
-  date: { color: "#112c40", fontSize: 14, lineHeight: 20, fontWeight: "600", flexShrink: 1, textAlign: "right" },
+  label: { ...blockTypography.label },
+  date: { ...blockTypography.section, flexShrink: 1, textAlign: "right" },
   divider: { height: 1, backgroundColor: "#efefef", marginTop: 4, marginBottom: 20 },
   metrics: { flexDirection: "row", flexWrap: "wrap", rowGap: 30, marginTop: 10 },
   metric: { width: "50%", paddingHorizontal: 12, gap: 5 },
-  value: { fontSize: 19, lineHeight: 26, fontWeight: "600", color: "#0c2638" },
-  notice: { fontSize: 11, lineHeight: 17, color: "#71819a", marginTop: 16 },
-  empty: { fontSize: 12, color: "#71819a", marginVertical: 18 },
+  value: { ...blockTypography.value },
+  notice: { ...blockTypography.muted, marginTop: 16 },
+  empty: { ...blockTypography.muted, marginVertical: 18 },
 });

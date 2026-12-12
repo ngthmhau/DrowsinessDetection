@@ -46,7 +46,7 @@ const CameraPreview = forwardRef(function CameraPreview({ onReady, onError }, re
   }, []);
 
   return error ? <div style={{ color: "white" }}>{error}</div> : (
-    <video ref={video} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "cover", transform: "scaleX(-1)" }} />
+    <video ref={video} autoPlay playsInline muted style={{ width: "100%", height: "100%", objectFit: "contain", transform: "scaleX(-1)" }} />
   );
 });
 

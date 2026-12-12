@@ -1,3 +1,4 @@
+import { blockTypography } from "../../shared/typography";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { Txt } from "../../shared/components/UI";
@@ -41,14 +42,14 @@ export default function HistoryPagination({ page, pageSize, total, loading, onPa
 const s = StyleSheet.create({
   container: { borderTopWidth: 1, borderTopColor: "#edf0f4", marginTop: 16, paddingVertical: 14, gap: 14 },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 },
-  label: { fontSize: 11, color: C.muted },
+  label: { ...blockTypography.label },
   options: { flexDirection: "row", gap: 5 },
   option: { minWidth: 37, minHeight: 34, paddingHorizontal: 10, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#e5eaf1" },
   selected: { backgroundColor: "#eef5ff", borderColor: "#a5c9fb" },
-  optionText: { fontSize: 12, fontWeight: "600" },
+  optionText: { ...blockTypography.section },
   navigation: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 12 },
   navButton: { minHeight: 36, flexDirection: "row", gap: 4, alignItems: "center", paddingHorizontal: 10, borderWidth: 1, borderColor: "#e1e7ef", borderRadius: 9 },
-  navText: { fontSize: 11 },
-  page: { fontSize: 12, color: C.text },
+  navText: { ...blockTypography.label },
+  page: { ...blockTypography.label },
   disabled: { opacity: 0.35 },
 });

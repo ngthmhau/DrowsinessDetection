@@ -32,7 +32,7 @@ export default function Settings({
 
   return (
     <>
-      <Txt style={[styles.heading, { marginBottom: 20, lineHeight: 36 }]}>Settings</Txt>
+      <Txt style={[styles.heading, { marginBottom: 20 }]}>Settings</Txt>
       <LanguageSelector />
       
       <AlarmSoundPicker

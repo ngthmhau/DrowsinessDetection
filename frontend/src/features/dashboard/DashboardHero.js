@@ -1,3 +1,4 @@
+import { blockTypography } from "../../shared/typography";
 import { LinearGradient } from "expo-linear-gradient";
 import { Check, Eye, Sparkles, Video } from "lucide-react-native";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
@@ -18,7 +19,6 @@ export default function DashboardHero({ onStart, wide }) {
             <View style={styles.checkIcon}>
               <Check size={13} color="white" strokeWidth={3} />
             </View>
-            <Txt style={styles.capabilityText}>SLEEPALERT AI · YOLOv8</Txt>
           </View>
           <Txt style={styles.title}>Stay alert. Arrive safe.</Txt>
           <Txt style={styles.description}>
@@ -92,9 +92,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  capabilityText: { color: "#244967", fontSize: 10, fontWeight: "700", letterSpacing: 0.5 },
+  capabilityText: { ...blockTypography.caption, color: "#244967", letterSpacing: 0.5 },
   title: { color: C.dark, fontSize: 25, fontWeight: "800", lineHeight: 32, maxWidth: 570 },
-  description: { color: C.muted, fontSize: 13, lineHeight: 20, marginTop: 7, maxWidth: 520 },
+  description: { ...blockTypography.body, marginTop: 7, maxWidth: 520 },
   startButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  startButtonText: { color: "white", fontSize: 12, fontWeight: "700" },
+  startButtonText: { ...blockTypography.button },
   artwork: { width: 245, height: 176, alignItems: "center", justifyContent: "center" },
   artworkCompact: { width: "100%", height: 116, marginTop: 8 },
   orbitOne: { position: "absolute", width: 150, height: 150, borderRadius: 75, backgroundColor: "#8ee4d477" },
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   sparkleTwo: { position: "absolute", left: 28, top: 46 },
   artCaption: { position: "absolute", bottom: 0, flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#ffffffd9", paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14 },
   artCaptionDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.green },
-  artCaptionText: { color: "#476681", fontSize: 9, fontWeight: "600" },
+  artCaptionText: { ...blockTypography.caption },
 });
 
 
