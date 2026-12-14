@@ -29,7 +29,7 @@ Website dùng HTTPS để hỗ trợ quyền camera và vị trí. Khi dùng bac
 3. Quét mã QR do Expo CLI hiển thị khi người hướng dẫn chạy SleepAlert.
 4. Chờ tải dự án, sau đó đăng ký/đăng nhập và cấp quyền camera khi bắt đầu giám sát.
 
-<!-- Chèn ảnh QR Expo Go thực tế tại đây sau khi khởi động server demo. -->
+<img width="271" height="325" alt="image" src="https://github.com/user-attachments/assets/c2bbe5e1-0092-42d2-821c-ca40d27ac797" />
 
 ### iOS – mở ứng dụng bằng Expo Go
 
@@ -38,25 +38,7 @@ Website dùng HTTPS để hỗ trợ quyền camera và vị trí. Khi dùng bac
 3. Đăng nhập cùng tài khoản Expo với Expo CLI nếu Expo Go yêu cầu.
 4. Chờ tải dự án, sau đó đăng ký/đăng nhập SleepAlert và cấp quyền camera.
 
-
-Theo [hướng dẫn Expo hiện tại cho iPhone](https://docs.expo.dev/get-started/set-up-your-environment/?device=physical&mode=expo-go&platform=ios), việc chuẩn bị Expo Go tương thích trên iPhone có thể cần build qua EAS/TestFlight với tài khoản Apple Developer trả phí. Cần xác nhận phiên bản Expo Go trên thiết bị hỗ trợ SDK 58 trước khi demo.
-
-### Chuẩn bị mã QR cho buổi demo
-
-Người chạy dự án mở PowerShell trong thư mục `frontend/`:
-
-```powershell
-$env:EXPO_PUBLIC_API_URL = "https://sleepalert.54-206-105-107.sslip.io/api"
-npx expo start --go
-```
-
-Expo CLI hiển thị mã QR để mở SleepAlert trong Expo Go. README chưa nhúng ảnh QR vì địa chỉ server demo phụ thuộc phiên chạy thực tế; chèn ảnh QR từ terminal vào vị trí ghi chú phía trên khi chuẩn bị tài liệu demo.
-
-- Android và iOS tương thích có thể dùng **cùng mã QR** của dự án; hai vị trí trình bày QR không đồng nghĩa với hai phiên bản ứng dụng độc lập.
-- Máy tính phải giữ server Expo hoạt động trong suốt quá trình trải nghiệm.
-- Với kết nối LAN mặc định, điện thoại và máy tính cần ở cùng mạng và truy cập được cổng Expo.
-- Nếu cần thử qua mạng khác, có thể chạy `npx expo start --go --tunnel` khi máy đã chuẩn bị công cụ tunnel theo [hướng dẫn Expo CLI](https://docs.expo.dev/more/expo-cli/#tunneling). Backend AWS vẫn cần hoạt động.
-- Quét QR tải và mở dự án **bên trong Expo Go**, không tạo một ứng dụng SleepAlert độc lập trên thiết bị.
+<img width="271" height="325" alt="image" src="https://github.com/user-attachments/assets/8a491f0d-6265-4d30-9d9c-a3fa33a43073" />
 
 ## 2. Chức năng chính
 
