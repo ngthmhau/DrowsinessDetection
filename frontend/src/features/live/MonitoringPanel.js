@@ -31,7 +31,7 @@ export default function MonitoringPanel({ monitoringMode, running, monitoringReq
       <Txt style={s.noticeText}>Camera lấy khung hình định kỳ để gửi YOLOv8 nhận diện. Không lưu hình ảnh vào thư viện.</Txt>
     </View>
 
-    <Card title="Camera và YOLOv8">
+    <Card title="Camera">
       <View style={sharedStyles.cameraBox}>
         {running ? children : <Txt style={{ color: C.dark }}>Camera đang tắt</Txt>}
       </View>

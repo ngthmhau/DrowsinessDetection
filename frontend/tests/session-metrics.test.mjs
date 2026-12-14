@@ -5,7 +5,7 @@ import { createSessionMetrics } from '../src/features/live/sessionMetrics.js';
 const closed = [{ class: 'close_eye', confidence: 0.9 }];
 const open = [{ class: 'open_eye', confidence: 0.8 }];
 
-test('a five-second closure counts its first two seconds and only one episode', () => {
+test('a five-second closure counts the whole episode including its initial threshold period', () => {
   const tracker = createSessionMetrics(0);
   for (let now = 0; now <= 5000; now += 1000) tracker.sample(closed, now);
   tracker.sample(open, 6000);
@@ -21,7 +21,7 @@ test('a five-second closure counts its first two seconds and only one episode', 
 
 test('blinks below threshold do not count and separate episodes do not merge', () => {
   const tracker = createSessionMetrics(0);
-  tracker.sample(closed, 0); tracker.sample(closed, 1000); tracker.sample(open, 1500);
+  tracker.sample(closed, 0); tracker.sample(closed, 500); tracker.sample(open, 750);
   for (const now of [2000, 3000, 4000]) tracker.sample(closed, now);
   tracker.sample(open, 5000);
   for (const now of [6000, 7000, 8000, 9000]) tracker.sample(closed, now);
@@ -38,10 +38,10 @@ test('missing detections and network gaps are not counted as sleep or observatio
   tracker.sample(closed, 12000);
   tracker.sample(closed, 13000);
   const result = tracker.finish(20000);
-  assert.equal(result.drowsy_seconds, 2);
+  assert.equal(result.drowsy_seconds, 3);
   assert.equal(result.observed_seconds, 3);
   assert.equal(result.unknown_seconds, 17);
-  assert.equal(result.episode_count, 1);
+  assert.equal(result.episode_count, 2);
 });
 
 test('pending finalized events survive failed saves and acknowledgments cannot lose updates', () => {
@@ -68,8 +68,8 @@ test('stopping caps a closure at the last sampled frame and freezes duration', (
 
 test('a gap or low-confidence face terminates continuity even when detections return', () => {
   const tracker = createSessionMetrics(0);
-  tracker.sample(closed, 0); tracker.sample(closed, 1000);
-  tracker.gap(); tracker.sample(closed, 2000); tracker.sample(closed, 3000);
+  tracker.sample(closed, 0); tracker.sample(closed, 500);
+  tracker.gap(); tracker.sample(closed, 2000); tracker.sample(closed, 2500);
   tracker.sample([{ class: 'close_eye', confidence: 0.1 }], 3500);
   assert.equal(tracker.finish(4000).episode_count, 0);
 });

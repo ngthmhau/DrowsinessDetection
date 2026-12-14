@@ -1,8 +1,5 @@
 import { useLanguage } from "../../shared/i18n/LanguageProvider";
 import {
-  Dimensions,
-  Platform,
-  StatusBar,
   StyleSheet,
   TouchableOpacity,
   View,
@@ -53,18 +50,8 @@ export default function CameraMonitoringView({
         ? "#27845c"
         : "#8a9890";
   const duration = formatDuration(elapsedSeconds);
-  const bottomInset =
-    Platform.OS === "android"
-      ? Math.max(
-          40,
-          Dimensions.get("screen").height -
-            Dimensions.get("window").height -
-            (StatusBar.currentHeight || 0),
-        )
-      : 16;
-
   return (
-    <View style={[styles.screen, { paddingBottom: bottomInset }]}>
+    <View style={styles.screen}>
       <View style={styles.header}>
         <TouchableOpacity
           accessibilityRole="button"

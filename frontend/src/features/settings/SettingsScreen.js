@@ -37,7 +37,7 @@ export default function Settings({
       
       <AlarmSoundPicker
         title="Âm báo buồn ngủ"
-        subtitle="Chọn âm sẽ phát khi mắt nhắm liên tục ít nhất 2 giây."
+        subtitle="Chọn âm sẽ phát khi mắt nhắm liên tục ít nhất 1 giây."
         alarmId={alarmId}
         onAlarmChange={onAlarmChange}
         customAlarm={customAlarm}

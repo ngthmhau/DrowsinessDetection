@@ -1,3 +1,19 @@
+// FastAPI validation details can be strings, objects, or lists of field errors.
+// Extract readable messages instead of coercing an object to "[object Object]".
+export function formatHistoryApiError(detail, status) {
+  function message(value) {
+    if (typeof value === "string") return value.trim();
+    if (Array.isArray(value)) return value.map(message).filter(Boolean).join("; ");
+    if (!value || typeof value !== "object") return "";
+    const text = message(value.msg || value.message || value.detail);
+    if (!text) return "";
+    const field = Array.isArray(value.loc) ? value.loc.filter(part => part !== "body").join(".") : "";
+    return field ? field + ": " + text : text;
+  }
+  const text = message(detail);
+  return text ? "History API " + status + ": " + text : "History API " + status;
+}
+
 const request = async (baseUrl, token, path, method = "GET", payload) => {
   const base = baseUrl?.trim().replace(/\/+$/, "");
   if (!base) throw new Error("Backend URL is not configured.");
@@ -26,7 +42,7 @@ const request = async (baseUrl, token, path, method = "GET", payload) => {
   }
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(body.detail || `History API ${response.status}`);
+    throw new Error(formatHistoryApiError(body.detail, response.status));
   }
   return body;
 };

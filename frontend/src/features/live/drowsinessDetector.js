@@ -1,11 +1,11 @@
 
 const THRESHOLDS = {
-  eye_closed: 2000,
+  eye_closed: EYE_CLOSURE_THRESHOLD_MS,
 //   yawn: 2000,
 //   head_dropped: 3000,
 };
 
-import { MIN_EYE_CONFIDENCE as MIN_CONFIDENCE, MAX_SAMPLE_GAP_MS } from "./sessionMetrics";
+import { MIN_EYE_CONFIDENCE as MIN_CONFIDENCE, MAX_SAMPLE_GAP_MS, EYE_CLOSURE_THRESHOLD_MS } from "./sessionMetrics.js";
 const MAX_MISSING_MS = 350;
 // Expo samples arrive about every 500 ms, and inference can take longer.
 // A detected eye-closed frame must not reset the timer just because it arrived

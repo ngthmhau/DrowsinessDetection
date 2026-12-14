@@ -1,14 +1,13 @@
-export const pages = [
-  ["Dashboard", "▦"],
-  ["Live", "▣"],
-  ["History", "◷"],
-  ["Reporting", "▤"],
-  ["Settings", "⚙"],
+// Sidebar and phone navigation share the same destinations and labels.
+export const navigationItems = [
+  { page: "Dashboard", label: "Tổng quan" },
+  { page: "Live", label: "Giám sát trực tiếp" },
+  { page: "History", label: "Lịch sử" },
+  { page: "Reporting", label: "Báo cáo" },
+  { page: "Settings", label: "Cài đặt" },
 ];
 
-export const mobileTabs = [
-  { page: "Dashboard", label: "Trang chủ", icon: "⌂" },
-  { page: "History", label: "Thống kê", icon: "▥" },
-  { page: "Rest", label: "Nghỉ ngơi", icon: "◷" },
-  { page: "Settings", label: "Cài đặt", icon: "⚙" },
-];
+export const pages = navigationItems.map(({ page }) => [page]);
+// Keep monitoring in the raised center slot of the original phone dock.
+export const mobileTabs = ["Dashboard", "History", "Live", "Reporting", "Settings"]
+  .map(page => navigationItems.find(item => item.page === page));

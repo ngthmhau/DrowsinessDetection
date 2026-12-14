@@ -61,17 +61,19 @@ export function useMonitoringSession({ running, paused = false, monitoringMode, 
     const timer = setInterval(() => { if (!state.closed) save(metrics.snapshot(performance.now())); }, 10000);
     // The first checkpoint marks this as a measured session even without alerts.
     save(metrics.snapshot(performance.now()));
-    const subscription = AppState.addEventListener("change", (next) => {
+    // Switching browser tabs keeps the camera request and the same session alive.
+    // Actual frame gaps remain unknown time in sessionMetrics, never inferred sleep.
+    const subscription = Platform.OS !== "web" ? AppState.addEventListener("change", (next) => {
       if (next !== "active" && !metrics.isPaused()) { finish("interrupted"); callbacks.current.onInterrupt?.(); }
-    });
-    const hidden = () => {
-      if (document.visibilityState === "hidden" && !metrics.isPaused()) { finish("interrupted"); callbacks.current.onInterrupt?.(); }
+    }) : null;
+    const checkpoint = () => {
+      if (!state.closed) save(metrics.snapshot(performance.now()));
     };
-    if (Platform.OS === "web" && typeof document !== "undefined") document.addEventListener("visibilitychange", hidden);
+    if (Platform.OS === "web" && typeof document !== "undefined") document.addEventListener("visibilitychange", checkpoint);
     return () => {
       clearInterval(timer);
-      subscription.remove();
-      if (Platform.OS === "web" && typeof document !== "undefined") document.removeEventListener("visibilitychange", hidden);
+      subscription?.remove();
+      if (Platform.OS === "web" && typeof document !== "undefined") document.removeEventListener("visibilitychange", checkpoint);
       finish("completed");
     };
   }, [enabled, monitoringMode, apiUrl, token]);

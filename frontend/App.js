@@ -108,17 +108,7 @@ function AppContent() {
     setMonitoringRequested(true);
   }, []);
 
-  const toggleCamera = useCallback(() => {
-    if (page !== "Live") {
-      navigate("Live");
-      return;
-    }
-    if (monitoringMode) {
-      setMonitoringRequested((current) => !current);
-    }
-  }, [page, monitoringMode, navigate]);
-
-  const liveProps = {
+const liveProps = {
     monitoringMode,
     apiUrl,
     alarmId,
@@ -159,6 +149,7 @@ function AppContent() {
         <Live {...liveProps} />
       ) : (
         <ModeSelectionScreen
+          fitViewport={!wide}
           onStart={startSelectedMode}
           onBack={() => navigate("Dashboard")}
         />
@@ -242,6 +233,8 @@ function AppContent() {
         <View style={{ flex: 1, minHeight: 0 }}>
           {nativeCameraMode ? (
             <View style={{ flex: 1 }}>{pageContent}</View>
+          ) : !wide && page === "Live" && !monitoringMode ? (
+            <View style={{ flex: 1, minHeight: 0, padding: 12 }}>{pageContent}</View>
           ) : (
             <ScrollView
               contentContainerStyle={styles.content}
@@ -250,12 +243,10 @@ function AppContent() {
               {pageContent}
             </ScrollView>
           )}
-          {!wide && !nativeCameraMode && (
+          {!wide && (
             <BottomNavigation
               page={page}
               onNavigate={navigate}
-              monitoring={monitoringRequested}
-              onToggleCamera={toggleCamera}
             />
           )}
         </View>

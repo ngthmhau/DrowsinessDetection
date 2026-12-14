@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { TouchableOpacity } from "react-native";
 import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
 import * as DocumentPicker from "expo-document-picker";
-import { ALARM_OPTIONS } from "./alarmSounds";
+import { getAlarmOptions } from "./alarmSounds";
 import { savePickedAlarm } from "./customAlarmFile";
 import { C } from "../../shared/theme";
 import { Button, Card, Txt } from "../../shared/components/UI";
@@ -11,10 +11,11 @@ export default function AlarmSoundPicker({
   title, subtitle, kind = "drowsiness",
   alarmId, onAlarmChange, customAlarm, onCustomAlarm, onPreviewStart,
 }) {
+  const options = getAlarmOptions(kind);
   const [error, setError] = useState("");
-  const classic = useAudioPlayer(ALARM_OPTIONS[0].source);
-  const soft = useAudioPlayer(ALARM_OPTIONS[1].source);
-  const double = useAudioPlayer(ALARM_OPTIONS[2].source);
+  const classic = useAudioPlayer(options[0].source);
+  const soft = useAudioPlayer(options[1].source);
+  const double = useAudioPlayer(options[2].source);
   const custom = useAudioPlayer(null);
   const players = [classic, soft, double];
   const customUri = useRef(null);
@@ -86,7 +87,7 @@ export default function AlarmSoundPicker({
       title={title}
       subtitle={subtitle}
     >
-      {ALARM_OPTIONS.map((option, index) => (
+      {options.map((option, index) => (
         <TouchableOpacity
           key={option.id}
           accessibilityRole="radio"

@@ -1,27 +1,11 @@
 import { TouchableOpacity, View } from "react-native";
-import {
-  ChartColumnIncreasing,
-  Coffee,
-  Eye,
-  FileText,
-  LayoutDashboard,
-  Settings as SettingsIcon,
-  Video,
-} from "lucide-react-native";
+import { Eye } from "lucide-react-native";
 import { C } from "../../shared/theme";
-import { pages } from "./navigationItems";
+import { navigationItems } from "./navigationItems";
+import { pageIcons } from "./navigationIcons";
 import styles from "../../shared/styles";
 import { Txt } from "../../shared/components/UI";
 import SidebarDriveIllustration from "./SidebarDriveIllustration";
-
-const pageIcons = {
-  Dashboard: LayoutDashboard,
-  Live: Video,
-  History: ChartColumnIncreasing,
-  Reporting: FileText,
-  Settings: SettingsIcon,
-  Rest: Coffee,
-};
 
 export function SidebarNavigation({ page, onNavigate }) {
   return (
@@ -37,7 +21,7 @@ export function SidebarNavigation({ page, onNavigate }) {
       </View>
 
       <View style={styles.sidebarMenu}>
-        {pages.map(([name]) => {
+        {navigationItems.map(({ page: name, label }) => {
           const Icon = pageIcons[name];
           const active = page === name;
           return (
@@ -54,7 +38,7 @@ export function SidebarNavigation({ page, onNavigate }) {
                 strokeWidth={2}
               />
               <Txt style={[styles.sideLabel, active && styles.sideLabelActive]}>
-                {name === "Live" ? "Live Monitoring" : name}
+                {label}
               </Txt>
             </TouchableOpacity>
           );

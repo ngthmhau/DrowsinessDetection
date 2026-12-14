@@ -7,16 +7,17 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { BedDouble, ChevronRight, Coffee, MapPin, Navigation } from "lucide-react-native";
+import { BedDouble, ChevronRight, Coffee, MapPin, Navigation, ParkingCircle } from "lucide-react-native";
 import { Txt } from "../../shared/components/UI";
 import { getCurrentLocation } from "./location";
 
 const categoryLabels = {
   rest_area: "Trạm dừng nghỉ",
   cafe: "Quán cà phê",
+  parking: "Bãi đỗ xe",
   lodging: "Nơi lưu trú",
 };
-const categoryIcons = { rest_area: MapPin, cafe: Coffee, lodging: BedDouble };
+const categoryIcons = { rest_area: MapPin, cafe: Coffee, parking: ParkingCircle, lodging: BedDouble };
 
 function formatDistance(meters) {
   return meters < 1000 ? `${meters} m` : `${(meters / 1000).toFixed(1)} km`;
@@ -73,7 +74,7 @@ export default function NearbyPlaces({ visible, apiUrl, token }) {
         if (!Array.isArray(data.places)) throw new Error("Dữ liệu địa điểm không hợp lệ.");
         if (id === requestId.current) {
           setResults(data.places);
-          setMessage(data.places.length ? "" : "Chưa tìm thấy quán cà phê hoặc nơi lưu trú trong bán kính 3 km.");
+          setMessage(data.places.length ? "" : "Chưa tìm thấy quán cà phê, bãi đỗ xe hoặc nơi lưu trú trong bán kính 3 km.");
         }
       } catch (error) {
         if (id === requestId.current) {
@@ -127,6 +128,7 @@ export default function NearbyPlaces({ visible, apiUrl, token }) {
         <MapPin size={21} color="#418af5" />
         <Txt style={styles.title}>Địa điểm gần bạn</Txt>
       </View>
+      <Txt style={styles.note}>Gợi ý quán cà phê, bãi đỗ xe và nơi lưu trú trong bán kính 3 km.</Txt>
       {loading ? (
         <View style={styles.loading}>
           <ActivityIndicator color="#418af5" />

@@ -1,5 +1,6 @@
 // Durations are estimates from sampled frames, never proof that a person slept.
-export const EYE_CLOSURE_THRESHOLD_MS = 2000;
+export const EYE_CLOSURE_THRESHOLD_MS = 1000;
+export const FRAME_SAMPLE_INTERVAL_MS = 500;
 export const MAX_SAMPLE_GAP_MS = 2500;
 export const MIN_EYE_CONFIDENCE = 0.5;
 

@@ -23,7 +23,8 @@ class SessionEventCreate(BaseModel):
 class EpisodeMeasurement(SessionEventCreate):
     client_event_id: str = Field(min_length=1, max_length=80, pattern=r"^[a-zA-Z0-9_-]+$")
     started_offset_seconds: float = Field(ge=0, allow_inf_nan=False)
-    duration_seconds: float = Field(ge=2, allow_inf_nan=False)
+    # Keep the accepted episode duration aligned with the 1-second client alert threshold.
+    duration_seconds: float = Field(ge=1, allow_inf_nan=False)
     is_complete: bool = True
 
 

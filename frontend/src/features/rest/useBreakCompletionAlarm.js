@@ -6,7 +6,7 @@ import { getAlarmSource } from "../settings/alarmSounds";
 export function useBreakCompletionAlarm(status, alarmId, customAlarm) {
   const source = alarmId === "custom" && customAlarm?.uri
     ? customAlarm.uri
-    : getAlarmSource(alarmId);
+    : getAlarmSource(alarmId, "break");
   const player = useAudioPlayer(source);
   const playback = useAudioPlayerStatus(player);
   const played = useRef(false);

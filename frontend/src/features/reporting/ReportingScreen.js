@@ -84,7 +84,7 @@ export default function ReportingScreen({ apiUrl, token, summary, onRefresh, onS
             <Txt style={[s.presetText, preset === value && { color: C.primary }]}>{label}</Txt>
           </Pressable>)}
       </View>
-      <Txt style={s.caption}>Giờ Việt Nam (UTC+7)</Txt>
+      {/* <Txt style={s.caption}>Giờ Việt Nam (UTC+7)</Txt> */}
     </View>
 
     {error ? <Card title="Không tải được báo cáo"><Txt style={{ color: C.red }}>{error}</Txt>

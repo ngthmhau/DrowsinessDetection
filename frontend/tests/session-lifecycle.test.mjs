@@ -4,13 +4,13 @@ import fs from 'node:fs';
 import { createSessionMetrics } from '../src/features/live/sessionMetrics.js';
 
 const flush = async () => { for (let i = 0; i < 12; i++) await new Promise(setImmediate); };
-function harness(api) {
+function harness(api, platform = 'android') {
   const source = fs.readFileSync(new URL('../src/features/history/useMonitoringSession.js', import.meta.url), 'utf8')
     .replace(/^import .*;\r?\n/gm, '').replace('export function', 'function');
   const refs = [], effects = [], timers = new Set(), listeners = new Map();
   let refIndex = 0, effectIndex = 0, now = 0;
   const hook = new Function('useRef', 'useEffect', 'AppState', 'Platform', 'createHistoryApi',
-    'createSessionMetrics', 'performance', 'setInterval', 'clearInterval', `${source}; return useMonitoringSession;`)(
+    'createSessionMetrics', 'performance', 'setInterval', 'clearInterval', 'document', `${source}; return useMonitoringSession;`)(
     (value) => refs[refIndex++] ?? (refs[refIndex - 1] = { current: value }),
     (fn, deps) => {
       const index = effectIndex++, old = effects[index];
@@ -19,8 +19,9 @@ function harness(api) {
       }
     },
     { addEventListener: (name, fn) => { listeners.set(name, fn); return { remove: () => listeners.delete(name) }; } },
-    { OS: 'android' }, () => api, createSessionMetrics, { now: () => now },
+    { OS: platform }, () => api, createSessionMetrics, { now: () => now },
     (fn) => { timers.add(fn); return fn; }, (fn) => timers.delete(fn),
+    { addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: (name) => listeners.delete(name) },
   );
   const props = { running: true, monitoringMode: 'driving', apiUrl: 'https://test.invalid', token: 'test' };
   return {
@@ -28,6 +29,7 @@ function harness(api) {
     time(value) { now = value; },
     tick() { for (const fn of timers) fn(); },
     background() { listeners.get('change')?.('background'); },
+    visibility() { listeners.get('visibilitychange')?.(); },
     cleanup() { effects.forEach((effect) => effect.cleanup?.()); },
   };
 }
@@ -126,4 +128,32 @@ test('leaving rest for another page completes the paused session', async () => {
   assert.equal(stops[0].monitoring_seconds, 5);
   assert.equal(stops[0].status, 'completed');
   h.cleanup();
+});
+
+test('web tab switches checkpoint without stopping the camera session or creating a new session', async () => {
+  const starts = [], stops = [], progress = [];
+  let interrupts = 0;
+  const h = harness({
+    startSession: async () => { starts.push('one'); return { id: 'one' }; },
+    saveProgress: async (id, data) => { assert.equal(id, 'one'); progress.push(data); },
+    stopSession: async (id, data) => stops.push(data),
+  }, 'web');
+  const hook = h.render({ onInterrupt: () => interrupts++ }); await flush();
+  const open = [{ class: 'open_eye', confidence: .9 }];
+  for (const t of [0, 1000, 2000]) hook.sample(open, t);
+  h.time(2500); h.background(); h.visibility(); await flush();
+  assert.equal(stops.length, 0);
+  assert.equal(interrupts, 0);
+  assert.equal(progress.at(-1).monitoring_seconds, 2.5);
+  // If the browser delays capture, that interval is unknown rather than sleep.
+  h.time(10000); h.tick(); h.visibility(); hook.sample(open, 10000); await flush();
+  assert.equal(stops.length, 0);
+  assert.equal(progress.at(-1).drowsy_seconds, 0);
+  assert.ok(progress.at(-1).unknown_seconds >= 8);
+  h.time(11000); hook.sample(open, 11000); h.render({ running: false }); await flush();
+  assert.deepEqual(starts, ['one']);
+  assert.equal(stops.length, 1);
+  assert.equal(stops[0].status, 'completed');
+  h.cleanup(); await flush();
+  assert.equal(stops.length, 1);
 });

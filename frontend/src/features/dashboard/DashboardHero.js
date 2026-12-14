@@ -44,7 +44,7 @@ export default function DashboardHero({ onStart, wide }) {
           <View style={styles.sparkleTwo}><Sparkles size={12} color="#67b8ff" /></View>
           <View style={styles.artCaption}>
             <View style={styles.artCaptionDot} />
-            <Txt style={styles.artCaptionText}>Eye closure alert · ≥ 2 seconds</Txt>
+            <Txt style={styles.artCaptionText}>Eye closure alert · ≥ 1 second</Txt>
           </View>
         </View>
       </View>

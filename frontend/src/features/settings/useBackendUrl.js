@@ -3,6 +3,8 @@ import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
 
+import { shouldMigrateBackendUrl } from "./backendUrlMigration";
+
 const STORAGE_KEY = "sleepalert.backendUrl";
 
 function isLanHost(host) {
@@ -62,6 +64,11 @@ export function useBackendUrl() {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((saved) => {
         if (!active) return;
+        if (shouldMigrateBackendUrl(saved, suggestedUrl, Platform.OS, __DEV__)) {
+          setApiUrl(suggestedUrl);
+          AsyncStorage.setItem(STORAGE_KEY, suggestedUrl).catch(() => {});
+          return;
+        }
         const hostedOnLan =
           Platform.OS === "web" &&
           typeof window !== "undefined" &&

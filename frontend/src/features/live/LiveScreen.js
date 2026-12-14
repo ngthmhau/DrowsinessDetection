@@ -1,3 +1,4 @@
+import { FRAME_SAMPLE_INTERVAL_MS } from "./sessionMetrics";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform, View } from "react-native";
 import { useCameraPermissions } from "expo-camera";
@@ -91,18 +92,18 @@ export default function Live({
   useEffect(() => {
     if (!running || !result.isDrowsy || alertMuted) {
       player.pause();
+      player.loop = false;
       return undefined;
     }
-    const beep = () =>
-      player
-        .seekTo(0)
-        .then(() => player.play())
-        .catch(() => setError("Không phát được âm thanh cảnh báo."));
-    beep();
-    const id = setInterval(beep, 700);
+    let cancelled = false;
+    player.loop = true;
+    player.seekTo(0)
+      .then(() => { if (!cancelled) player.play(); })
+      .catch(() => { if (!cancelled) setError("Không phát được âm thanh cảnh báo."); });
     return () => {
-      clearInterval(id);
+      cancelled = true;
       player.pause();
+      player.loop = false;
     };
   }, [running, result.isDrowsy, player, alertMuted]);
 
@@ -273,7 +274,7 @@ export default function Live({
         } catch {}
         busy.current = false;
       }
-    }, 1000);
+    }, FRAME_SAMPLE_INTERVAL_MS);
     return () => {
       active.current = false;
       clearInterval(id);

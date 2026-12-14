@@ -73,6 +73,11 @@ export default function Dashboard({
           <Txt style={local.breakTitle}>Nhắc nghỉ ngơi</Txt>
         </View>
         <Txt style={local.breakDescription}>Hãy nghỉ ngơi khi có dấu hiệu buồn ngủ. Nếu đang lái xe, hãy dừng tại nơi an toàn.</Txt>
+        <TouchableOpacity accessibilityRole="button" onPress={() => setPage("Rest")} style={local.viewAllButton}>
+          <Coffee size={16} color={C.primary} />
+          <Txt style={local.viewAllText}>Nghỉ ngơi</Txt>
+          <ArrowRight size={15} color={C.primary} />
+        </TouchableOpacity>
       </View>
     </View>
   );

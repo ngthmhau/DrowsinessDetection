@@ -14,11 +14,14 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://sleepalert.13-55-206-245.sslip.io/api"
+        "EXPO_PUBLIC_API_URL": "https://sleepalert.54-206-105-107.sslip.io/api"
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://sleepalert.54-206-105-107.sslip.io/api"
+      }
     }
   },
   "submit": {

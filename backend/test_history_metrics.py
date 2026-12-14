@@ -32,10 +32,19 @@ class ValidationTests(unittest.TestCase):
                 SessionProgress(**measurement(**changes))
 
     def test_reject_episode_outside_session_or_below_threshold(self):
-        for start, duration in [(9, 5), (1, 1.9)]:
+        for start, duration in [(9, 5), (1, 0.999)]:
             with self.assertRaises(ValidationError):
                 SessionProgress(**measurement(events=[dict(client_event_id='eye-1',
                     confidence=.9, started_offset_seconds=start, duration_seconds=duration)]))
+
+    def test_accept_one_second_episodes_in_progress_and_stop(self):
+        for duration in [1, 1.5, 1.999, 2]:
+            for schema in [SessionProgress, SessionStopCreate]:
+                with self.subTest(duration=duration, schema=schema.__name__):
+                    payload = measurement(drowsy_seconds=duration, longest_drowsy_seconds=duration,
+                        events=[dict(client_event_id='eye-short', confidence=.9,
+                            started_offset_seconds=1, duration_seconds=duration)])
+                    self.assertEqual(schema(**payload).events[0].duration_seconds, duration)
 
     def test_post_rest_events_use_wall_elapsed_offset(self):
         payload = measurement(monitoring_seconds=10, elapsed_seconds=70,
