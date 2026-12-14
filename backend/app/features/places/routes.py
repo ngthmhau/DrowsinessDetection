@@ -17,7 +17,7 @@ class NearbyRequest(BaseModel):
 class NearbyPlace(BaseModel):
     id: str
     name: str
-    category: Literal["rest_area", "cafe", "lodging"]
+    category: Literal["rest_area", "cafe", "parking", "lodging"]
     latitude: float
     longitude: float
     distance_meters: int

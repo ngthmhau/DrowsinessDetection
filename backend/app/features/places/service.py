@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import json
 import logging
 from collections import OrderedDict
@@ -74,6 +75,14 @@ def search_places(lat, lon):
         categories = props.get("categories") or []
         if any(category.startswith("catering.cafe") for category in categories):
             category, fallback = "cafe", "Quán cà phê"
+        elif any(category == "parking" or category.startswith("parking.") for category in categories):
+            # A bicycle-only rack is not a rest parking suggestion for drivers.
+            if "parking.bicycles" in categories and not any(
+                category.startswith(("parking.cars", "parking.motorcycle", "parking.surface", "parking.multistorey", "parking.underground", "parking.rooftop"))
+                for category in categories
+            ):
+                continue
+            category, fallback = "parking", "Bãi đỗ xe"
         elif any(category.startswith("accommodation.") for category in categories):
             category, fallback = "lodging", "Nơi lưu trú"
         else:
@@ -92,22 +101,45 @@ def search_places(lat, lon):
             "distance_meters": distance,
             "address": props.get("formatted") or props.get("address_line2") or None,
         })
+    # Reserve up to two results per available type before filling spare slots.
+    # Dense hotel clusters must not hide every cafe or parking result.
+    nearest = sorted(places, key=lambda place: place["distance_meters"])
+    selected = []
+    for category in ("cafe", "parking", "lodging"):
+        selected.extend([place for place in nearest if place["category"] == category][:2])
+    selected_ids = {place["id"] for place in selected}
+    for place in nearest:
+        if len(selected) >= 6:
+            break
+        if place["id"] not in selected_ids:
+            selected.append(place)
+            selected_ids.add(place["id"])
     return {
-        "places": sorted(places, key=lambda place: place["distance_meters"])[:6],
+        "places": sorted(selected, key=lambda place: place["distance_meters"]),
         "radius_meters": RADIUS_METERS,
         "source": "Geoapify / OpenStreetMap",
     }
 
 
 def _fetch_places(lat, lon):
+    categories = (
+        "catering.cafe",
+        "parking",
+        "accommodation.hotel,accommodation.motel,accommodation.guest_house,accommodation.hostel",
+    )
+    # Separate proximity searches give each type a chance to appear. Run them
+    # together so one search stays within the existing request timeout.
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        groups = list(executor.map(lambda category: _fetch_category_places(lat, lon, category), categories))
+    return [feature for group in groups for feature in group]
+
+
+def _fetch_category_places(lat, lon, categories):
     params = urlencode({
-        "categories": (
-            "catering.cafe,accommodation.hotel,accommodation.motel,"
-            "accommodation.guest_house,accommodation.hostel"
-        ),
+        "categories": categories,
         "filter": f"circle:{lon:.6f},{lat:.6f},{RADIUS_METERS}",
         "bias": f"proximity:{lon:.6f},{lat:.6f}",
-        "limit": 20,
+        "limit": 12,
         "lang": "vi",
         "apiKey": GEOAPIFY_API_KEY,
     })
