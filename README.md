@@ -426,7 +426,6 @@ Tên miền hiện dùng sslip.io gắn với IP public của EC2. Nếu EC2 đ�
 
 ## 16. Tài liệu tham khảo
 
-- [Mẫu cấu trúc README MDSHOP](https://github.com/mayurdesai32/MDShop-reactNative) – tham khảo cách trình bày tài liệu; chức năng và hướng dẫn trong README này được đối chiếu với SleepAlert.
 - [Expo Documentation](https://docs.expo.dev/)
 - [Expo Internal Distribution](https://docs.expo.dev/build/internal-distribution/)
 - [FastAPI Documentation](https://fastapi.tiangolo.com/)
