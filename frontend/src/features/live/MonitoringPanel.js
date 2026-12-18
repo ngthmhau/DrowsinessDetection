@@ -28,7 +28,6 @@ export default function MonitoringPanel({ monitoringMode, running, monitoringReq
     </View>
     <View style={s.notice}>
       <Info size={14} color="#4085ff" />
-      <Txt style={s.noticeText}>Camera lấy khung hình định kỳ để gửi YOLOv8 nhận diện. Không lưu hình ảnh vào thư viện.</Txt>
     </View>
 
     <Card title="Camera">
